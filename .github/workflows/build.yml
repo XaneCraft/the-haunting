@@ -23,13 +23,22 @@ jobs:
         with:
           gradle-version: '9.2.1'
 
-      - name: Generate wrapper JAR
+      - name: Create temporary Gradle project
+        run: |
+          mkdir -p /tmp/wrapper-project
+          cd /tmp/wrapper-project
+          touch settings.gradle
+
+      - name: Generate wrapper
+        working-directory: /tmp/wrapper-project
+        run: gradle wrapper --gradle-version 9.2.1
+
+      - name: Copy wrapper JAR
         run: |
           mkdir -p gradle/wrapper
-          gradle -p /tmp wrapper --gradle-version 9.2.1
-          cp /tmp/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/
+          cp /tmp/wrapper-project/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/
 
-      - name: Upload wrapper files
+      - name: Upload wrapper JAR
         uses: actions/upload-artifact@v4
         with:
           name: gradle-wrapper
