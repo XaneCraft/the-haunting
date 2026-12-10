@@ -23,6 +23,9 @@ jobs:
         with:
           gradle-version: '9.2.1'
 
+      - name: Initialize Gradle project
+        run: gradle init --type basic --dsl groovy --project-name the-haunting
+
       - name: Generate wrapper
         run: gradle wrapper --gradle-version 9.2.1
 
