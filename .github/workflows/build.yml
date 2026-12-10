@@ -23,17 +23,14 @@ jobs:
         with:
           gradle-version: '9.2.1'
 
-      - name: Initialize Gradle project
-        run: gradle init --type basic --dsl groovy --project-name the-haunting
-
-      - name: Generate wrapper
-        run: gradle wrapper --gradle-version 9.2.1
+      - name: Generate wrapper JAR
+        run: |
+          mkdir -p gradle/wrapper
+          gradle -p /tmp wrapper --gradle-version 9.2.1
+          cp /tmp/gradle/wrapper/gradle-wrapper.jar gradle/wrapper/
 
       - name: Upload wrapper files
         uses: actions/upload-artifact@v4
         with:
           name: gradle-wrapper
-          path: |
-            gradlew
-            gradlew.bat
-            gradle/wrapper/
+          path: gradle/wrapper/gradle-wrapper.jar
