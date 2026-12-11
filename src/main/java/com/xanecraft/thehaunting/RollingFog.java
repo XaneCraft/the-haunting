@@ -3,8 +3,8 @@ package com.xanecraft.thehaunting;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -27,21 +27,26 @@ public class RollingFog {
             return;
         }
 
-        // Only create fog occasionally.
-        if (level.getGameTime() % 10L != 0L) {
+        if (level.getGameTime() % 5L != 0L) {
             return;
         }
 
-        RandomSource random = level.getRandom();
+        long timeOfDay = level.getDayTime() % 24000L;
+        boolean night = timeOfDay >= 13000L
+                && timeOfDay < 23000L;
 
-        // Randomly decide whether to create another fog bank.
-        if (random.nextFloat() > 0.30f) {
+        // Fog is more common at night.
+        float spawnChance = night ? 0.65f : 0.12f;
+
+        if (level.getRandom().nextFloat() > spawnChance) {
             return;
         }
 
-        // Choose a location around the player.
-        double angle = random.nextDouble() * Math.PI * 2.0;
-        double distance = 7.0 + random.nextDouble() * 12.0;
+        double angle = level.getRandom().nextDouble()
+                * Math.PI * 2.0;
+
+        double distance = 8.0
+                + level.getRandom().nextDouble() * 14.0;
 
         double centerX = player.getX()
                 + Math.cos(angle) * distance;
@@ -49,39 +54,43 @@ public class RollingFog {
         double centerZ = player.getZ()
                 + Math.sin(angle) * distance;
 
-        double centerY = player.getY() + 0.15;
+        int blockX = (int) Math.floor(centerX);
+        int blockZ = (int) Math.floor(centerZ);
 
-        // Give this fog bank its own drifting direction.
-        double driftAngle = random.nextDouble() * Math.PI * 2.0;
+        double groundY = level.getHeight(
+                Heightmap.Types.MOTION_BLOCKING,
+                blockX,
+                blockZ
+        );
 
-        double driftX = Math.cos(driftAngle) * 0.012;
-        double driftZ = Math.sin(driftAngle) * 0.012;
+        double driftAngle = level.getRandom().nextDouble()
+                * Math.PI * 2.0;
 
-        // Create a small cloud of drifting mist.
-        for (int i = 0; i < 18; i++) {
+        double driftX = Math.cos(driftAngle) * 0.025;
+        double driftZ = Math.sin(driftAngle) * 0.025;
+
+        // Create a larger, visible fog bank.
+        for (int i = 0; i < 30; i++) {
 
             double x = centerX
-                    + (random.nextDouble() - 0.5) * 5.0;
+                    + (level.getRandom().nextDouble() - 0.5) * 7.0;
 
-            double y = centerY
-                    + random.nextDouble() * 0.35;
+            double y = groundY
+                    + 0.15
+                    + level.getRandom().nextDouble() * 0.45;
 
             double z = centerZ
-                    + (random.nextDouble() - 0.5) * 5.0;
-
-            double individualDrift = 0.5
-                    + random.nextDouble();
+                    + (level.getRandom().nextDouble() - 0.5) * 7.0;
 
             level.addParticle(
-                    ParticleTypes.WHITE_ASH,
+                    ParticleTypes.CLOUD,
                     x,
                     y,
                     z,
-                    driftX * individualDrift,
-                    0.001,
-                    driftZ * individualDrift
+                    driftX,
+                    0.0,
+                    driftZ
             );
         }
     }
 }
-
