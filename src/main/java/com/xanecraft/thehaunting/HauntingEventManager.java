@@ -1,3 +1,4 @@
+
 package com.xanecraft.thehaunting;
 
 import java.util.Map;
@@ -22,23 +23,6 @@ public class HauntingEventManager {
     private static final Map<UUID, KnockSequence> KNOCK_SEQUENCES =
             new ConcurrentHashMap<>();
 
-    private static final long TICKS_PER_MINUTE = 1200L;
-
-    private static class KnockSequence {
-        private final BlockPos position;
-        private int knocksRemaining;
-        private long nextKnock;
-
-        private KnockSequence(
-                BlockPos position,
-                int knocksRemaining,
-                long nextKnock) {
-            this.position = position;
-            this.knocksRemaining = knocksRemaining;
-            this.nextKnock = nextKnock;
-        }
-    }
-
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
 
@@ -46,28 +30,31 @@ public class HauntingEventManager {
             return;
         }
 
-        if (player.isSpectator() || player.isSleeping()) {
-            return;
-        }
-
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
 
-        long worldTime = level.getOverworldClockTime();
-        long currentTime = level.getGameTime();
-        long worldDay = Math.floorDiv(worldTime, 24000L);
+        long currentTime = level.getServer()
+                .overworld()
+                .getDayTime();
 
-        if (worldDay < 3 || currentTime % 20L != 0L) {
+        if (currentTime % 20L != 0L) {
+            return;
+        }
+
+        long worldDay = Math.floorDiv(currentTime, 24000L);
+
+        // The Haunting begins on Minecraft Day 2.
+        if (worldDay < 1) {
             return;
         }
 
         UUID playerId = player.getUUID();
 
-        // Continue an existing knocking sequence.
+        // Continue any existing knocking sequence.
         KnockSequence sequence = KNOCK_SEQUENCES.get(playerId);
 
-        if (sequence != null && currentTime >= sequence.nextKnock) {
+        if (sequence != null && currentTime >= sequence.nextTick) {
 
             level.playSound(
                     null,
@@ -75,88 +62,96 @@ public class HauntingEventManager {
                     ModSounds.KNOCKING.get(),
                     SoundSource.AMBIENT,
                     0.8f,
-                    0.9f + player.getRandom().nextFloat() * 0.2f
+                    0.9f + level.getRandom().nextFloat() * 0.2f
             );
 
-            sequence.knocksRemaining--;
+            sequence.remaining--;
 
-            if (sequence.knocksRemaining <= 0) {
+            if (sequence.remaining <= 0) {
                 KNOCK_SEQUENCES.remove(playerId);
             } else {
-                sequence.nextKnock = currentTime
-                        + 20L + player.getRandom().nextInt(41);
+                sequence.nextTick = currentTime
+                        + 20L
+                        + level.getRandom().nextInt(41);
             }
         }
 
-        Long nextEvent = NEXT_EVENT.get(playerId);
-
-        if (nextEvent == null) {
-            NEXT_EVENT.put(playerId,
-                    currentTime + getNextInterval(player, worldDay));
+        // Schedule the next event if needed.
+        if (!NEXT_EVENT.containsKey(playerId)) {
+            NEXT_EVENT.put(
+                    playerId,
+                    currentTime + getNextInterval(worldDay, level)
+            );
             return;
         }
 
-        if (currentTime < nextEvent) {
+        if (currentTime < NEXT_EVENT.get(playerId)) {
             return;
         }
 
-        // Some scheduled events remain completely silent.
-        if (player.getRandom().nextInt(100) < 65) {
+        NEXT_EVENT.put(
+                playerId,
+                currentTime + getNextInterval(worldDay, level)
+        );
 
-            int choice = player.getRandom().nextInt(4);
-
-            if (choice == 0) {
-                playDistantFootsteps(level, player);
-            } else if (choice == 1) {
-                createAshWisp(level, player);
-            } else if (choice == 2) {
-                startKnocking(level, player, currentTime);
-            } else {
-                playWhispers(level, player);
-            }
+        // Sometimes nothing happens.
+        if (level.getRandom().nextFloat() > 0.65f) {
+            return;
         }
 
-        NEXT_EVENT.put(playerId,
-                currentTime + getNextInterval(player, worldDay));
+        int choice = level.getRandom().nextInt(4);
+
+        switch (choice) {
+
+            case 0 -> playFootsteps(player, level);
+
+            case 1 -> createAshWisp(player, level);
+
+            case 2 -> startKnocking(player, level, currentTime);
+
+            case 3 -> playWhispers(player, level);
+        }
     }
 
     private static long getNextInterval(
-            ServerPlayer player, long worldDay) {
+            long worldDay,
+            ServerLevel level
+    ) {
 
-        long time = player.level().getOverworldClockTime();
-        boolean nighttime = isNight(time);
+        boolean night = level.getDayTime() % 24000L >= 13000L
+                && level.getDayTime() % 24000L < 23000L;
 
         int minimumMinutes;
         int maximumMinutes;
 
-        if (worldDay <= 4) {
-            minimumMinutes = nighttime ? 7 : 14;
-            maximumMinutes = nighttime ? 12 : 22;
-        } else if (worldDay <= 9) {
-            minimumMinutes = nighttime ? 5 : 12;
-            maximumMinutes = nighttime ? 9 : 18;
+        if (worldDay <= 5) {
+
+            minimumMinutes = night ? 7 : 14;
+            maximumMinutes = night ? 12 : 22;
+
+        } else if (worldDay <= 10) {
+
+            minimumMinutes = night ? 5 : 12;
+            maximumMinutes = night ? 9 : 18;
+
         } else {
-            minimumMinutes = nighttime ? 4 : 10;
-            maximumMinutes = nighttime ? 8 : 16;
+
+            minimumMinutes = night ? 4 : 10;
+            maximumMinutes = night ? 8 : 16;
         }
 
         int minutes = minimumMinutes
-                + player.getRandom().nextInt(
-                        maximumMinutes - minimumMinutes + 1);
+                + level.getRandom().nextInt(
+                        maximumMinutes - minimumMinutes + 1
+                );
 
-        return minutes * TICKS_PER_MINUTE;
+        return minutes * 60L * 20L;
     }
 
-    private static boolean isNight(long worldTime) {
-        long timeOfDay = Math.floorMod(worldTime, 24000L);
-        return timeOfDay >= 13000L || timeOfDay < 1000L;
-    }
-
-    private static void playDistantFootsteps(
-            ServerLevel level, ServerPlayer player) {
-
-        float pitch = 0.9f
-                + player.getRandom().nextFloat() * 0.2f;
+    private static void playFootsteps(
+            ServerPlayer player,
+            ServerLevel level
+    ) {
 
         level.playSound(
                 player,
@@ -164,86 +159,97 @@ public class HauntingEventManager {
                 ModSounds.DISTANT_FOOTSTEPS.get(),
                 SoundSource.AMBIENT,
                 0.45f,
-                pitch
-        );
-    }
-
-    private static void startKnocking(
-            ServerLevel level,
-            ServerPlayer player,
-            long currentTime) {
-
-        double angle = player.getRandom().nextDouble()
-                * Math.PI * 2.0;
-
-        double distance = 4.0
-                + player.getRandom().nextDouble() * 5.0;
-
-        BlockPos position = BlockPos.containing(
-                player.getX() + Math.cos(angle) * distance,
-                player.getY(),
-                player.getZ() + Math.sin(angle) * distance
-        );
-
-        int knockCount = 2 + player.getRandom().nextInt(3);
-
-        KNOCK_SEQUENCES.put(
-                player.getUUID(),
-                new KnockSequence(position, knockCount, currentTime)
-        );
-    }
-
-    private static void playWhispers(
-            ServerLevel level, ServerPlayer player) {
-
-        double angle = player.getRandom().nextDouble()
-                * Math.PI * 2.0;
-
-        double distance = 3.0
-                + player.getRandom().nextDouble() * 5.0;
-
-        BlockPos position = BlockPos.containing(
-                player.getX() + Math.cos(angle) * distance,
-                player.getY() + 1.0,
-                player.getZ() + Math.sin(angle) * distance
-        );
-
-        float pitch = 0.85f
-                + player.getRandom().nextFloat() * 0.3f;
-
-        level.playSound(
-                player,
-                position,
-                ModSounds.WHISPERS.get(),
-                SoundSource.AMBIENT,
-                0.3f,
-                pitch
+                0.85f + level.getRandom().nextFloat() * 0.3f
         );
     }
 
     private static void createAshWisp(
-            ServerLevel level, ServerPlayer player) {
+            ServerPlayer player,
+            ServerLevel level
+    ) {
 
-        double angle = player.getRandom().nextDouble()
-                * Math.PI * 2.0;
+        double x = player.getX()
+                + level.getRandom().nextDouble() * 10 - 5;
 
-        double distance = 5.0
-                + player.getRandom().nextDouble() * 4.0;
+        double y = player.getY()
+                + level.getRandom().nextDouble() * 3;
 
-        double x = player.getX() + Math.cos(angle) * distance;
-        double y = player.getY() + 0.5
-                + player.getRandom().nextDouble() * 1.5;
-        double z = player.getZ() + Math.sin(angle) * distance;
+        double z = player.getZ()
+                + level.getRandom().nextDouble() * 10 - 5;
 
         level.sendParticles(
-                player,
                 ParticleTypes.ASH,
-                true,
-                true,
-                x, y, z,
+                x,
+                y,
+                z,
                 8,
-                0.2, 0.3, 0.2,
+                0.4,
+                0.6,
+                0.4,
                 0.01
         );
+    }
+
+    private static void startKnocking(
+            ServerPlayer player,
+            ServerLevel level,
+            long currentTime
+    ) {
+
+        BlockPos position = player.blockPosition().offset(
+                level.getRandom().nextInt(13) - 6,
+                0,
+                level.getRandom().nextInt(13) - 6
+        );
+
+        int knocks = 2 + level.getRandom().nextInt(3);
+
+        KNOCK_SEQUENCES.put(
+                player.getUUID(),
+                new KnockSequence(
+                        position,
+                        knocks,
+                        currentTime
+                )
+        );
+    }
+
+    private static void playWhispers(
+            ServerPlayer player,
+            ServerLevel level
+    ) {
+
+        BlockPos position = player.blockPosition().offset(
+                level.getRandom().nextInt(13) - 6,
+                0,
+                level.getRandom().nextInt(13) - 6
+        );
+
+        level.playSound(
+                null,
+                position,
+                ModSounds.WHISPERS.get(),
+                SoundSource.AMBIENT,
+                0.3f,
+                0.9f + level.getRandom().nextFloat() * 0.2f
+        );
+    }
+
+    private static class KnockSequence {
+
+        private final BlockPos position;
+        private int remaining;
+        private long nextTick;
+
+        private KnockSequence(
+                BlockPos position,
+                int remaining,
+                long nextTick
+        ) {
+
+            this.position = position;
+            this.remaining = remaining;
+            this.nextTick = nextTick;
+        }
     }
 }
