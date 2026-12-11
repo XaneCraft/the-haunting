@@ -1,0 +1,14 @@
+
+package com.xanecraft.thehaunting;
+
+import net.neoforged.fml.common.Mod;
+
+@Mod(TheHaunting.MOD_ID)
+public class TheHaunting {
+
+    public static final String MOD_ID = "thehaunting";
+
+    public TheHaunting() {
+        System.out.println("[The Haunting] The darkness is waiting...");
+    }
+}
