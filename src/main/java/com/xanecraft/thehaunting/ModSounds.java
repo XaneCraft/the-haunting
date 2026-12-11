@@ -33,4 +33,15 @@ public class ModSounds {
                             )
                     )
             );
+
+    public static final Supplier<SoundEvent> WHISPERS =
+            SOUND_EVENTS.register(
+                    "whispers",
+                    () -> SoundEvent.createVariableRangeEvent(
+                            Identifier.fromNamespaceAndPath(
+                                    TheHaunting.MOD_ID,
+                                    "whispers"
+                            )
+                    )
+            );
 }
