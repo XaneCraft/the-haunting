@@ -31,11 +31,10 @@ public class RollingFog {
             return;
         }
 
-        long timeOfDay = level.getDayTime() % 24000L;
+        long timeOfDay = level.getOverworldClockTime() % 24000L;
         boolean night = timeOfDay >= 13000L
                 && timeOfDay < 23000L;
 
-        // Fog is more common at night.
         float spawnChance = night ? 0.65f : 0.12f;
 
         if (level.getRandom().nextFloat() > spawnChance) {
@@ -69,7 +68,6 @@ public class RollingFog {
         double driftX = Math.cos(driftAngle) * 0.025;
         double driftZ = Math.sin(driftAngle) * 0.025;
 
-        // Create a larger, visible fog bank.
         for (int i = 0; i < 30; i++) {
 
             double x = centerX
@@ -84,9 +82,7 @@ public class RollingFog {
 
             level.addParticle(
                     ParticleTypes.CLOUD,
-                    x,
-                    y,
-                    z,
+                    x, y, z,
                     driftX,
                     0.0,
                     driftZ
