@@ -100,16 +100,19 @@ public class HauntingEventManager {
             return;
         }
 
+        // Some scheduled events remain completely silent.
         if (player.getRandom().nextInt(100) < 65) {
 
-            int choice = player.getRandom().nextInt(3);
+            int choice = player.getRandom().nextInt(4);
 
             if (choice == 0) {
                 playDistantFootsteps(level, player);
             } else if (choice == 1) {
                 createAshWisp(level, player);
-            } else {
+            } else if (choice == 2) {
                 startKnocking(level, player, currentTime);
+            } else {
+                playWhispers(level, player);
             }
         }
 
@@ -187,6 +190,34 @@ public class HauntingEventManager {
         KNOCK_SEQUENCES.put(
                 player.getUUID(),
                 new KnockSequence(position, knockCount, currentTime)
+        );
+    }
+
+    private static void playWhispers(
+            ServerLevel level, ServerPlayer player) {
+
+        double angle = player.getRandom().nextDouble()
+                * Math.PI * 2.0;
+
+        double distance = 3.0
+                + player.getRandom().nextDouble() * 5.0;
+
+        BlockPos position = BlockPos.containing(
+                player.getX() + Math.cos(angle) * distance,
+                player.getY() + 1.0,
+                player.getZ() + Math.sin(angle) * distance
+        );
+
+        float pitch = 0.85f
+                + player.getRandom().nextFloat() * 0.3f;
+
+        level.playSound(
+                player,
+                position,
+                ModSounds.WHISPERS.get(),
+                SoundSource.AMBIENT,
+                0.3f,
+                pitch
         );
     }
 
