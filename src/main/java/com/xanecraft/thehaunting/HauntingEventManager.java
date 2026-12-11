@@ -1,4 +1,3 @@
-
 package com.xanecraft.thehaunting;
 
 import java.util.Map;
@@ -40,6 +39,7 @@ public class HauntingEventManager {
         long currentTime = level.getGameTime();
         long worldDay = Math.floorDiv(worldTime, 24000L);
 
+        // No supernatural events during the first three days.
         if (worldDay < 3 || currentTime % 20L != 0L) {
             return;
         }
@@ -60,9 +60,8 @@ public class HauntingEventManager {
         // Some scheduled events remain completely silent.
         if (player.getRandom().nextInt(100) < 65) {
 
-            // Choose between footsteps and the ash wisp.
             if (player.getRandom().nextBoolean()) {
-                playDistantFootsteps(player);
+                playDistantFootsteps(level, player);
             } else {
                 createAshWisp(level, player);
             }
@@ -104,12 +103,15 @@ public class HauntingEventManager {
         return timeOfDay >= 13000L || timeOfDay < 1000L;
     }
 
-    private static void playDistantFootsteps(ServerPlayer player) {
+    private static void playDistantFootsteps(
+            ServerLevel level, ServerPlayer player) {
 
         float pitch = 0.9f
                 + player.getRandom().nextFloat() * 0.2f;
 
-        player.playNotifySound(
+        level.playSound(
+                player,
+                player.blockPosition(),
                 ModSounds.DISTANT_FOOTSTEPS.get(),
                 SoundSource.AMBIENT,
                 0.45f,
