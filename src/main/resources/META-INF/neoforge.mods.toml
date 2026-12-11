@@ -1,1 +1,29 @@
 
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="thehaunting"
+version="1.0.0"
+displayName="The Haunting"
+authors="XaneCraft"
+description='''
+A psychological horror experience.
+Unexplained events grow more disturbing as you survive.
+The darkness is always watching.
+'''
+
+[[dependencies.thehaunting]]
+modId="neoforge"
+type="required"
+versionRange="[26.1.2.126,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.thehaunting]]
+modId="minecraft"
+type="required"
+versionRange="[26.1.2]"
+ordering="NONE"
+side="BOTH"
