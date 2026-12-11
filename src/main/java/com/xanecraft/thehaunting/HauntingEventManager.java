@@ -35,7 +35,7 @@ public class HauntingEventManager {
         }
 
         ServerLevel overworld = level.getServer().overworld();
-        long currentTime = overworld.getLevelData().getDayTime();
+        long currentTime = overworld.getOverworldClockTime();
 
         if (currentTime % 20L != 0L) {
             return;
@@ -91,6 +91,7 @@ public class HauntingEventManager {
                 currentTime + getNextInterval(worldDay, overworld)
         );
 
+        // Sometimes nothing happens.
         if (level.getRandom().nextFloat() > 0.65f) {
             return;
         }
@@ -110,7 +111,7 @@ public class HauntingEventManager {
             ServerLevel overworld
     ) {
 
-        long timeOfDay = overworld.getLevelData().getDayTime()
+        long timeOfDay = overworld.getOverworldClockTime()
                 % 24000L;
 
         boolean night = timeOfDay >= 13000L
