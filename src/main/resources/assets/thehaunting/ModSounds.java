@@ -1,4 +1,3 @@
-
 package com.xanecraft.thehaunting;
 
 import java.util.function.Supplier;
@@ -23,5 +22,26 @@ public class ModSounds {
                             )
                     )
             );
-}
 
+    public static final Supplier<SoundEvent> KNOCKING =
+            SOUND_EVENTS.register(
+                    "knocking",
+                    () -> SoundEvent.createVariableRangeEvent(
+                            Identifier.fromNamespaceAndPath(
+                                    TheHaunting.MOD_ID,
+                                    "knocking"
+                            )
+                    )
+            );
+
+    public static final Supplier<SoundEvent> WHISPERS =
+            SOUND_EVENTS.register(
+                    "whispers",
+                    () -> SoundEvent.createVariableRangeEvent(
+                            Identifier.fromNamespaceAndPath(
+                                    TheHaunting.MOD_ID,
+                                    "whispers"
+                            )
+                    )
+            );
+}
