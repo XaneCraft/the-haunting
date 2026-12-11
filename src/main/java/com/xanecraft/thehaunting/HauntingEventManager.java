@@ -59,7 +59,7 @@ public class HauntingEventManager {
                     sequence.position,
                     ModSounds.KNOCKING.get(),
                     SoundSource.HOSTILE,
-                    0.8f,
+                    1.0f,
                     0.9f + level.getRandom().nextFloat() * 0.2f
             );
 
@@ -145,11 +145,11 @@ public class HauntingEventManager {
     ) {
 
         level.playSound(
-                player,
+                null,
                 player.blockPosition(),
                 ModSounds.DISTANT_FOOTSTEPS.get(),
                 SoundSource.HOSTILE,
-                0.45f,
+                1.0f,
                 0.85f + level.getRandom().nextFloat() * 0.3f
         );
     }
@@ -213,7 +213,7 @@ public class HauntingEventManager {
                 position,
                 ModSounds.WHISPERS.get(),
                 SoundSource.HOSTILE,
-                0.3f,
+                1.0f,
                 0.9f + level.getRandom().nextFloat() * 0.2f
         );
     }
