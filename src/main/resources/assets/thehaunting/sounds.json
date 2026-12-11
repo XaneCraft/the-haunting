@@ -6,5 +6,13 @@
         "stream": true
       }
     ]
+  },
+  "knocking": {
+    "sounds": [
+      {
+        "name": "thehaunting:knocking",
+        "stream": false
+      }
+    ]
   }
 }
