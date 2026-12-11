@@ -1,0 +1,10 @@
+{
+  "distant_footsteps": {
+    "sounds": [
+      {
+        "name": "thehaunting:distant_footsteps",
+        "stream": true
+      }
+    ]
+  }
+}
