@@ -14,5 +14,13 @@
         "stream": false
       }
     ]
+  },
+  "whispers": {
+    "sounds": [
+      {
+        "name": "thehaunting:whispers",
+        "stream": true
+      }
+    ]
   }
 }
