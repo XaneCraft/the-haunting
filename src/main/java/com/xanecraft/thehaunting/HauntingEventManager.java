@@ -34,9 +34,8 @@ public class HauntingEventManager {
             return;
         }
 
-        long currentTime = level.getServer()
-                .overworld()
-                .getDayTime();
+        ServerLevel overworld = level.getServer().overworld();
+        long currentTime = overworld.getLevelData().getDayTime();
 
         if (currentTime % 20L != 0L) {
             return;
@@ -51,7 +50,6 @@ public class HauntingEventManager {
 
         UUID playerId = player.getUUID();
 
-        // Continue any existing knocking sequence.
         KnockSequence sequence = KNOCK_SEQUENCES.get(playerId);
 
         if (sequence != null && currentTime >= sequence.nextTick) {
@@ -76,11 +74,10 @@ public class HauntingEventManager {
             }
         }
 
-        // Schedule the next event if needed.
         if (!NEXT_EVENT.containsKey(playerId)) {
             NEXT_EVENT.put(
                     playerId,
-                    currentTime + getNextInterval(worldDay, level)
+                    currentTime + getNextInterval(worldDay, overworld)
             );
             return;
         }
@@ -91,10 +88,9 @@ public class HauntingEventManager {
 
         NEXT_EVENT.put(
                 playerId,
-                currentTime + getNextInterval(worldDay, level)
+                currentTime + getNextInterval(worldDay, overworld)
         );
 
-        // Sometimes nothing happens.
         if (level.getRandom().nextFloat() > 0.65f) {
             return;
         }
@@ -102,46 +98,40 @@ public class HauntingEventManager {
         int choice = level.getRandom().nextInt(4);
 
         switch (choice) {
-
             case 0 -> playFootsteps(player, level);
-
             case 1 -> createAshWisp(player, level);
-
             case 2 -> startKnocking(player, level, currentTime);
-
             case 3 -> playWhispers(player, level);
         }
     }
 
     private static long getNextInterval(
             long worldDay,
-            ServerLevel level
+            ServerLevel overworld
     ) {
 
-        boolean night = level.getDayTime() % 24000L >= 13000L
-                && level.getDayTime() % 24000L < 23000L;
+        long timeOfDay = overworld.getLevelData().getDayTime()
+                % 24000L;
+
+        boolean night = timeOfDay >= 13000L
+                && timeOfDay < 23000L;
 
         int minimumMinutes;
         int maximumMinutes;
 
         if (worldDay <= 5) {
-
             minimumMinutes = night ? 7 : 14;
             maximumMinutes = night ? 12 : 22;
-
         } else if (worldDay <= 10) {
-
             minimumMinutes = night ? 5 : 12;
             maximumMinutes = night ? 9 : 18;
-
         } else {
-
             minimumMinutes = night ? 4 : 10;
             maximumMinutes = night ? 8 : 16;
         }
 
         int minutes = minimumMinutes
-                + level.getRandom().nextInt(
+                + overworld.getRandom().nextInt(
                         maximumMinutes - minimumMinutes + 1
                 );
 
@@ -179,13 +169,9 @@ public class HauntingEventManager {
 
         level.sendParticles(
                 ParticleTypes.ASH,
-                x,
-                y,
-                z,
+                x, y, z,
                 8,
-                0.4,
-                0.6,
-                0.4,
+                0.4, 0.6, 0.4,
                 0.01
         );
     }
@@ -206,11 +192,7 @@ public class HauntingEventManager {
 
         KNOCK_SEQUENCES.put(
                 player.getUUID(),
-                new KnockSequence(
-                        position,
-                        knocks,
-                        currentTime
-                )
+                new KnockSequence(position, knocks, currentTime)
         );
     }
 
@@ -246,7 +228,6 @@ public class HauntingEventManager {
                 int remaining,
                 long nextTick
         ) {
-
             this.position = position;
             this.remaining = remaining;
             this.nextTick = nextTick;
