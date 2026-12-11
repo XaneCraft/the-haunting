@@ -31,17 +31,15 @@ public class HauntingEventManager {
             return;
         }
 
-        ServerLevel level = player.level() instanceof ServerLevel serverLevel
-                ? serverLevel : null;
-
-        if (level == null) {
+        if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
 
-        long worldTime = level.getLevelData().getDayTime();
+        long worldTime = level.getOverworldClockTime();
         long currentTime = level.getGameTime();
         long worldDay = Math.floorDiv(worldTime, 24000L);
 
+        // No supernatural events before Day 4.
         if (worldDay < 3 || currentTime % 20L != 0L) {
             return;
         }
@@ -59,6 +57,7 @@ public class HauntingEventManager {
             return;
         }
 
+        // Keep some scheduled events completely silent.
         if (player.getRandom().nextInt(100) < 65) {
             createAshWisp(level, player);
         }
@@ -70,7 +69,7 @@ public class HauntingEventManager {
     private static long getNextInterval(
             ServerPlayer player, long worldDay) {
 
-        long time = player.level().getLevelData().getDayTime();
+        long time = player.level().getOverworldClockTime();
 
         boolean nighttime = isNight(time);
 
