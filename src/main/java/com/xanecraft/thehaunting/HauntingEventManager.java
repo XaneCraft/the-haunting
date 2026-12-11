@@ -6,6 +6,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -39,7 +40,6 @@ public class HauntingEventManager {
         long currentTime = level.getGameTime();
         long worldDay = Math.floorDiv(worldTime, 24000L);
 
-        // No supernatural events before Day 4.
         if (worldDay < 3 || currentTime % 20L != 0L) {
             return;
         }
@@ -57,9 +57,15 @@ public class HauntingEventManager {
             return;
         }
 
-        // Keep some scheduled events completely silent.
+        // Some scheduled events remain completely silent.
         if (player.getRandom().nextInt(100) < 65) {
-            createAshWisp(level, player);
+
+            // Choose between footsteps and the ash wisp.
+            if (player.getRandom().nextBoolean()) {
+                playDistantFootsteps(player);
+            } else {
+                createAshWisp(level, player);
+            }
         }
 
         NEXT_EVENT.put(playerId,
@@ -70,7 +76,6 @@ public class HauntingEventManager {
             ServerPlayer player, long worldDay) {
 
         long time = player.level().getOverworldClockTime();
-
         boolean nighttime = isNight(time);
 
         int minimumMinutes;
@@ -97,6 +102,19 @@ public class HauntingEventManager {
     private static boolean isNight(long worldTime) {
         long timeOfDay = Math.floorMod(worldTime, 24000L);
         return timeOfDay >= 13000L || timeOfDay < 1000L;
+    }
+
+    private static void playDistantFootsteps(ServerPlayer player) {
+
+        float pitch = 0.9f
+                + player.getRandom().nextFloat() * 0.2f;
+
+        player.playNotifySound(
+                ModSounds.DISTANT_FOOTSTEPS.get(),
+                SoundSource.AMBIENT,
+                0.45f,
+                pitch
+        );
     }
 
     private static void createAshWisp(
