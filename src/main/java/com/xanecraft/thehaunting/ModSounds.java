@@ -22,4 +22,15 @@ public class ModSounds {
                             )
                     )
             );
+
+    public static final Supplier<SoundEvent> KNOCKING =
+            SOUND_EVENTS.register(
+                    "knocking",
+                    () -> SoundEvent.createVariableRangeEvent(
+                            Identifier.fromNamespaceAndPath(
+                                    TheHaunting.MOD_ID,
+                                    "knocking"
+                            )
+                    )
+            );
 }
