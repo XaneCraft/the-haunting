@@ -20,7 +20,7 @@ public class CustomBiomeColorsMixin {
             cancellable = true,
             remap = false
     )
-    private static void thehaunting$muteWaterColor(
+    private static void thehaunting$makeWaterMuddy(
             Biome biome,
             double x,
             double z,
@@ -33,21 +33,13 @@ public class CustomBiomeColorsMixin {
         int blue = original & 255;
         int alpha = original & 0xFF000000;
 
-        float gray = (red + green + blue) / 3.0F;
+        // Replace most of the original biome color with dark muddy brown.
+        red = (int) (red * 0.10F + 35 * 0.90F);
+        green = (int) (green * 0.10F + 29 * 0.90F);
+        blue = (int) (blue * 0.10F + 20 * 0.90F);
 
-        float saturation = 0.35F;
-        float brightness = 0.72F;
+        int muddyColor = alpha | (red << 16) | (green << 8) | blue;
 
-        red = (int) ((gray + (red - gray) * 0.10F) * 0.30F);
-        green = (int) ((gray + (green - gray) * 0.05F) * 0.25F);
-        blue = (int) ((gray + (blue - gray) * 0.00F) * 0.16F);
-
-        red = Math.max(0, Math.min(255, red));
-        green = Math.max(0, Math.min(255, green));
-        blue = Math.max(0, Math.min(255, blue));
-
-        int mutedColor = alpha | (red << 16) | (green << 8) | blue;
-
-        cir.setReturnValue(mutedColor);
+        cir.setReturnValue(muddyColor);
     }
 }
