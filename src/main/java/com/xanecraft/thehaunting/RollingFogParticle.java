@@ -9,7 +9,6 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 public class RollingFogParticle extends SingleQuadParticle {
@@ -63,12 +62,10 @@ public class RollingFogParticle extends SingleQuadParticle {
     public static void registerParticleProviders(
             RegisterParticleProvidersEvent event
     ) {
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == Dist.CLIENT) {
-            event.registerSpriteSet(
-                    ModParticles.ROLLING_FOG.get(),
-                    Provider::new
-            );
-        }
+        event.registerSpriteSet(
+                ModParticles.ROLLING_FOG.get(),
+                Provider::new
+        );
     }
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {
