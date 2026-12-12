@@ -2,7 +2,7 @@
 package com.xanecraft.thehaunting;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
@@ -32,10 +32,11 @@ public class RollingFog {
         }
 
         long timeOfDay = level.getOverworldClockTime() % 24000L;
+
         boolean night = timeOfDay >= 13000L
                 && timeOfDay < 23000L;
 
-        float spawnChance = night ? 0.65f : 0.12f;
+        float spawnChance = night ? 0.65F : 0.12F;
 
         if (level.getRandom().nextFloat() > spawnChance) {
             return;
@@ -68,20 +69,22 @@ public class RollingFog {
         double driftX = Math.cos(driftAngle) * 0.025;
         double driftZ = Math.sin(driftAngle) * 0.025;
 
-        for (int i = 0; i < 30; i++) {
+        SimpleParticleType fog = ModParticles.ROLLING_FOG.get();
+
+        for (int i = 0; i < 50; i++) {
 
             double x = centerX
-                    + (level.getRandom().nextDouble() - 0.5) * 7.0;
+                    + (level.getRandom().nextDouble() - 0.5) * 12.0;
 
             double y = groundY
-                    + 0.15
-                    + level.getRandom().nextDouble() * 0.45;
+                    + 0.10
+                    + level.getRandom().nextDouble() * 0.35;
 
             double z = centerZ
-                    + (level.getRandom().nextDouble() - 0.5) * 7.0;
+                    + (level.getRandom().nextDouble() - 0.5) * 12.0;
 
             level.addParticle(
-                    ParticleTypes.CLOUD,
+                    fog,
                     x, y, z,
                     driftX,
                     0.0,
