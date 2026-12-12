@@ -38,9 +38,9 @@ public class CustomBiomeColorsMixin {
         float saturation = 0.35F;
         float brightness = 0.72F;
 
-        red = (int) ((gray + (red - gray) * 0.20F) * 0.48F);
-        green = (int) ((gray + (green - gray) * 0.10F) * 0.42F);
-        blue = (int) ((gray + (blue - gray) * 0.02F) * 0.32F);
+        red = (int) ((gray + (red - gray) * 0.10F) * 0.30F);
+        green = (int) ((gray + (green - gray) * 0.05F) * 0.25F);
+        blue = (int) ((gray + (blue - gray) * 0.00F) * 0.16F);
 
         red = Math.max(0, Math.min(255, red));
         green = Math.max(0, Math.min(255, green));
