@@ -12,6 +12,7 @@ public class TheHaunting {
     public TheHaunting(IEventBus modEventBus) {
 
         ModSounds.SOUND_EVENTS.register(modEventBus);
+        ModParticles.PARTICLE_TYPES.register(modEventBus);
 
         System.out.println("[The Haunting] The darkness is waiting...");
     }
