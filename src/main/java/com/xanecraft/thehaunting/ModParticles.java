@@ -22,4 +22,3 @@ public class ModParticles {
                     () -> new SimpleParticleType(false)
             );
 }
-
