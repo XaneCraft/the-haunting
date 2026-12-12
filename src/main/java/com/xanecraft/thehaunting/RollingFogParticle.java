@@ -36,7 +36,7 @@ public class RollingFogParticle extends SingleQuadParticle {
         this.gravity = 0.0F;
         this.hasPhysics = false;
 
-        this.setLifetime(180);
+        this.setLifetime(90);
     }
 
     @Override
