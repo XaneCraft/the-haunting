@@ -4,11 +4,11 @@ package com.xanecraft.thehaunting;
 import java.util.List;
 
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.BiomeColors;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -17,8 +17,7 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
 @EventBusSubscriber(
         modid = TheHaunting.MOD_ID,
-        value = Dist.CLIENT,
-        bus = EventBusSubscriber.Bus.MOD
+        value = Dist.CLIENT
 )
 public class BleakBiomeColors {
 
@@ -26,26 +25,27 @@ public class BleakBiomeColors {
             new BlockTintSource() {
 
         @Override
-        public int color(net.minecraft.world.level.block.state.BlockState state) {
+        public int color(BlockState state) {
             return 0xFFFFFFFF;
         }
 
         @Override
         public int colorInWorld(
-                net.minecraft.world.level.block.state.BlockState state,
+                BlockState state,
                 BlockAndTintGetter level,
                 BlockPos pos
         ) {
-            return muteColor(
-                    level.getBlockTint(pos, BiomeColors.GRASS_COLOR),
-                    0.55F,
-                    0.84F
+            int original = level.getBlockTint(
+                    pos,
+                    BiomeColors.GRASS_COLOR_RESOLVER
             );
+
+            return muteColor(original, 0.55F, 0.84F);
         }
 
         @Override
         public int colorAsTerrainParticle(
-                net.minecraft.world.level.block.state.BlockState state,
+                BlockState state,
                 BlockAndTintGetter level,
                 BlockPos pos
         ) {
@@ -57,26 +57,27 @@ public class BleakBiomeColors {
             new BlockTintSource() {
 
         @Override
-        public int color(net.minecraft.world.level.block.state.BlockState state) {
+        public int color(BlockState state) {
             return 0xFFFFFFFF;
         }
 
         @Override
         public int colorInWorld(
-                net.minecraft.world.level.block.state.BlockState state,
+                BlockState state,
                 BlockAndTintGetter level,
                 BlockPos pos
         ) {
-            return muteColor(
-                    level.getBlockTint(pos, BiomeColors.FOLIAGE_COLOR),
-                    0.48F,
-                    0.82F
+            int original = level.getBlockTint(
+                    pos,
+                    BiomeColors.FOLIAGE_COLOR_RESOLVER
             );
+
+            return muteColor(original, 0.48F, 0.82F);
         }
 
         @Override
         public int colorAsTerrainParticle(
-                net.minecraft.world.level.block.state.BlockState state,
+                BlockState state,
                 BlockAndTintGetter level,
                 BlockPos pos
         ) {
@@ -114,7 +115,9 @@ public class BleakBiomeColors {
                 Blocks.PALE_OAK_LEAVES
         );
 
-        System.out.println("[The Haunting] Bleak biome colors registered.");
+        System.out.println(
+                "[The Haunting] Bleak biome colors registered."
+        );
     }
 
     private static int muteColor(
@@ -133,11 +136,10 @@ public class BleakBiomeColors {
         green = (int) ((gray + (green - gray) * saturation) * brightness);
         blue = (int) ((gray + (blue - gray) * saturation) * brightness);
 
-        red = Math.min(255, Math.max(0, red));
-        green = Math.min(255, Math.max(0, green));
-        blue = Math.min(255, Math.max(0, blue));
+        red = Math.max(0, Math.min(255, red));
+        green = Math.max(0, Math.min(255, green));
+        blue = Math.max(0, Math.min(255, blue));
 
         return (alpha << 24) | (red << 16) | (green << 8) | blue;
     }
 }
-
