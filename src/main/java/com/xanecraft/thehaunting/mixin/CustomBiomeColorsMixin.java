@@ -33,7 +33,6 @@ public class CustomBiomeColorsMixin {
         int blue = original & 255;
         int alpha = original & 0xFF000000;
 
-        // Replace most of the original biome color with dark muddy brown.
         red = (int) (red * 0.10F + 35 * 0.90F);
         green = (int) (green * 0.10F + 29 * 0.90F);
         blue = (int) (blue * 0.10F + 20 * 0.90F);
@@ -41,5 +40,19 @@ public class CustomBiomeColorsMixin {
         int muddyColor = alpha | (red << 16) | (green << 8) | blue;
 
         cir.setReturnValue(muddyColor);
+    }
+
+    @Inject(
+            method = "getAverageWaterTransparency(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)F",
+            at = @At("RETURN"),
+            cancellable = true,
+            remap = false
+    )
+    private static void thehaunting$makeWaterOpaque(
+            net.minecraft.client.renderer.block.BlockAndTintGetter level,
+            net.minecraft.core.BlockPos pos,
+            CallbackInfoReturnable<Float> cir
+    ) {
+        cir.setReturnValue(0.95F);
     }
 }
