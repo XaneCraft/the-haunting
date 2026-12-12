@@ -2,7 +2,6 @@ package com.xanecraft.thehaunting;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -25,10 +24,10 @@ public class BleakAtmosphere {
 
         boolean night = time >= 13000L && time < 23000L;
 
-        float strength = night ? 0.35F : 0.18F;
+        float strength = night ? 0.85F : 0.55F;
 
-        event.setRed(event.getRed() * (1.0F - strength) + 0.38F * strength);
-        event.setGreen(event.getGreen() * (1.0F - strength) + 0.40F * strength);
-        event.setBlue(event.getBlue() * (1.0F - strength) + 0.44F * strength);
+        event.setRed(event.getRed() * (1.0F - strength) + 0.30F * strength);
+        event.setGreen(event.getGreen() * (1.0F - strength) + 0.32F * strength);
+        event.setBlue(event.getBlue() * (1.0F - strength) + 0.36F * strength);
     }
 }
