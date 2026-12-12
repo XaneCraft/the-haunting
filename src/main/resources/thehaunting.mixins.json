@@ -1,1 +1,15 @@
 
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.xanecraft.thehaunting.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [],
+  "client": [
+    "CustomBiomeColorsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
+
