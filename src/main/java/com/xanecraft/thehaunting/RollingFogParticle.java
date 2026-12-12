@@ -6,13 +6,10 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 public class RollingFogParticle extends SingleQuadParticle {
@@ -63,6 +60,17 @@ public class RollingFogParticle extends SingleQuadParticle {
         return Layer.bySprite(this.sprite);
     }
 
+    public static void registerParticleProviders(
+            RegisterParticleProvidersEvent event
+    ) {
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == Dist.CLIENT) {
+            event.registerSpriteSet(
+                    ModParticles.ROLLING_FOG.get(),
+                    Provider::new
+            );
+        }
+    }
+
     public static class Provider implements ParticleProvider<SimpleParticleType> {
 
         private final SpriteSet sprites;
@@ -88,24 +96,6 @@ public class RollingFogParticle extends SingleQuadParticle {
                     x, y, z,
                     xd, yd, zd,
                     this.sprites.get(random)
-            );
-        }
-    }
-
-    @Mod.EventBusSubscriber(
-            modid = TheHaunting.MOD_ID,
-            value = Dist.CLIENT,
-            bus = Mod.EventBusSubscriber.Bus.MOD
-    )
-    public static class Registration {
-
-        @SubscribeEvent
-        public static void registerParticleProviders(
-                RegisterParticleProvidersEvent event
-        ) {
-            event.registerSpriteSet(
-                    ModParticles.ROLLING_FOG.get(),
-                    Provider::new
             );
         }
     }
