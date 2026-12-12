@@ -8,16 +8,13 @@ import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
-@EventBusSubscriber(
-        modid = TheHaunting.MOD_ID,
-        bus = EventBusSubscriber.Bus.MOD,
-        value = Dist.CLIENT
-)
 public class RollingFogParticle extends SingleQuadParticle {
 
     protected RollingFogParticle(
@@ -28,7 +25,7 @@ public class RollingFogParticle extends SingleQuadParticle {
             double xd,
             double yd,
             double zd,
-            net.minecraft.client.renderer.texture.TextureAtlasSprite sprite
+            TextureAtlasSprite sprite
     ) {
         super(level, x, y, z, xd, yd, zd, sprite);
 
@@ -66,14 +63,6 @@ public class RollingFogParticle extends SingleQuadParticle {
         return Layer.bySprite(this.sprite);
     }
 
-    @SubscribeEvent
-    public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(
-                ModParticles.ROLLING_FOG.get(),
-                Provider::new
-        );
-    }
-
     public static class Provider implements ParticleProvider<SimpleParticleType> {
 
         private final SpriteSet sprites;
@@ -99,6 +88,24 @@ public class RollingFogParticle extends SingleQuadParticle {
                     x, y, z,
                     xd, yd, zd,
                     this.sprites.get(random)
+            );
+        }
+    }
+
+    @Mod.EventBusSubscriber(
+            modid = TheHaunting.MOD_ID,
+            value = Dist.CLIENT,
+            bus = Mod.EventBusSubscriber.Bus.MOD
+    )
+    public static class Registration {
+
+        @SubscribeEvent
+        public static void registerParticleProviders(
+                RegisterParticleProvidersEvent event
+        ) {
+            event.registerSpriteSet(
+                    ModParticles.ROLLING_FOG.get(),
+                    Provider::new
             );
         }
     }
