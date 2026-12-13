@@ -71,7 +71,7 @@ public class RollingFog {
 
         SimpleParticleType fog = ModParticles.ROLLING_FOG.get();
 
-        for (int i = 0; i < 65; i++) {
+        for (int i = 0; i < 40; i++) {
 
             double x = centerX
                     + (level.getRandom().nextDouble() - 0.5) * 10.0;
