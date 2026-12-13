@@ -31,4 +31,3 @@ side="BOTH"
 
 [[mixins]]
 config="thehaunting.mixins.json"
-requiredMods=["naturalwaters"]
