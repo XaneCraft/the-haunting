@@ -2,7 +2,9 @@
 package com.xanecraft.thehaunting;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
@@ -54,15 +56,6 @@ public class RollingFog {
         double centerZ = player.getZ()
                 + Math.sin(angle) * distance;
 
-        int blockX = (int) Math.floor(centerX);
-        int blockZ = (int) Math.floor(centerZ);
-
-        double groundY = level.getHeight(
-                Heightmap.Types.MOTION_BLOCKING,
-                blockX,
-                blockZ
-        );
-
         double driftAngle = level.getRandom().nextDouble()
                 * Math.PI * 2.0;
 
@@ -74,14 +67,31 @@ public class RollingFog {
         for (int i = 0; i < 40; i++) {
 
             double x = centerX
-                    + (level.getRandom().nextDouble() - 0.5) * 10.0;
-
-            double y = groundY
-                    + 0.08
-                    + level.getRandom().nextDouble() * 0.12;
+                    + (level.getRandom().nextDouble() - 0.5) * 12.0;
 
             double z = centerZ
-                    + (level.getRandom().nextDouble() - 0.5) * 10.0;
+                    + (level.getRandom().nextDouble() - 0.5) * 12.0;
+
+            int blockX = (int) Math.floor(x);
+            int blockZ = (int) Math.floor(z);
+
+            double surfaceY = level.getHeight(
+                    Heightmap.Types.MOTION_BLOCKING,
+                    blockX,
+                    blockZ
+            );
+
+            BlockPos surfacePos = new BlockPos(
+                    blockX,
+                    (int) surfaceY - 1,
+                    blockZ
+            );
+
+            boolean overWater = level.getFluidState(surfacePos)
+                    .is(FluidTags.WATER);
+
+            // Float just above water, or close to the ground.
+            double y = surfaceY + (overWater ? 0.035 : 0.08);
 
             level.addParticle(
                     fog,
