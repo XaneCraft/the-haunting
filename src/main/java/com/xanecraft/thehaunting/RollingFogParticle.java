@@ -25,7 +25,7 @@ public class RollingFogParticle extends SingleQuadParticle {
     ) {
         super(level, x, y, z, xd, yd, zd, sprite);
 
-        this.quadSize = 3.5F;
+        this.quadSize = 5.0F;
         this.alpha = 0.22F;
 
         this.rCol = 0.82F;
