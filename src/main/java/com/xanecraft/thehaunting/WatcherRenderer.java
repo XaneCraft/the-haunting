@@ -43,6 +43,12 @@ public class WatcherRenderer
             SubmitNodeCollector collector,
             CameraRenderState camera
     ) {
+        poseStack.pushPose();
+
+        // Correct the humanoid model orientation and height.
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        poseStack.translate(0.0F, -1.501F, 0.0F);
+
         this.model.setupAnim(state);
 
         collector.submitModel(
@@ -57,5 +63,7 @@ public class WatcherRenderer
                 state.outlineColor,
                 null
         );
+
+        poseStack.popPose();
     }
 }
