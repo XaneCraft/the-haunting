@@ -22,4 +22,16 @@ public class CustomBiomeColorsMixin {
         // Dark, muddy brown-green water.
         cir.setReturnValue(0x302F20);
     }
+
+    @Inject(
+            method = "getSkyColor",
+            at = @At("RETURN"),
+            cancellable = true
+    )
+    private void thehaunting$changeSkyColor(
+            CallbackInfoReturnable<Integer> cir
+    ) {
+        // Muted, overcast grey sky.
+        cir.setReturnValue(0x777B80);
+    }
 }
