@@ -8,25 +8,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(
-        targets = "fuzs.naturalwaters.common.client.renderer.CustomBiomeColors",
-        remap = false
-)
+@Mixin(value = Biome.class)
 public class CustomBiomeColorsMixin {
 
     @Inject(
-            method = "lambda$static$1(Lnet/minecraft/world/level/biome/Biome;DD)I",
+            method = "getWaterColor",
             at = @At("RETURN"),
-            cancellable = true,
-            remap = false
+            cancellable = true
     )
-    private static void thehaunting$makeWaterMuddy(
-            Biome biome,
-            double x,
-            double z,
+    private void thehaunting$changeWaterColor(
             CallbackInfoReturnable<Integer> cir
     ) {
-        // Fixed dark muddy brown water color.
-        cir.setReturnValue(0x30251A);
+        // Dark, muddy brown-green water.
+        cir.setReturnValue(0x302F20);
     }
 }
