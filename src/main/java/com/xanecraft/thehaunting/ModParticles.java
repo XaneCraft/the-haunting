@@ -21,4 +21,10 @@ public class ModParticles {
                     "rolling_fog",
                     () -> new SimpleParticleType(false)
             );
+
+    public static final Supplier<SimpleParticleType> WISPY_FOG =
+            PARTICLE_TYPES.register(
+                    "wispy_fog",
+                    () -> new SimpleParticleType(false)
+            );
 }
