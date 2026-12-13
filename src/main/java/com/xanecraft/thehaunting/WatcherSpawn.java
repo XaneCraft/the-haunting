@@ -28,24 +28,21 @@ public class WatcherSpawn {
             return;
         }
 
-        // Only spawn in the Overworld.
         if (level.dimension() != Level.OVERWORLD) {
             return;
         }
 
-        // The Watcher only appears at night.
-        if (level.getDayTime() % 24000L < 13000L) {
+        // Only appear when the world is dark.
+        if (!level.isDarkOutside()) {
             return;
         }
 
         for (Player player : level.players()) {
 
-            // Keep appearances rare.
             if (player.getRandom().nextInt(SPAWN_CHANCE) != 0) {
                 continue;
             }
 
-            // Avoid having multiple Watchers nearby.
             if (!level.getEntitiesOfClass(
                     WatcherEntity.class,
                     player.getBoundingBox().inflate(
@@ -79,24 +76,20 @@ public class WatcherSpawn {
 
             BlockPos spawnPos = new BlockPos(x, y, z);
 
-            // Only use forest biomes.
             if (!level.getBiome(spawnPos).is(BiomeTags.IS_FOREST)) {
                 continue;
             }
 
-            // Make sure there is room for his tall model.
             if (!level.getBlockState(spawnPos).isAir()
                     || !level.getBlockState(spawnPos.above()).isAir()
                     || !level.getBlockState(spawnPos.above(2)).isAir()) {
                 continue;
             }
 
-            // Don't spawn in water.
             if (!level.getFluidState(spawnPos).isEmpty()) {
                 continue;
             }
 
-            // Spawn The Watcher.
             ModEntities.WATCHER.get().spawn(
                     level,
                     spawnPos,
