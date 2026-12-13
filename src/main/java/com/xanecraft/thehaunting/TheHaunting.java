@@ -1,5 +1,6 @@
 
 
+
 package com.xanecraft.thehaunting;
 
 import net.neoforged.bus.api.IEventBus;
@@ -18,6 +19,10 @@ public class TheHaunting {
 
         modEventBus.addListener(
                 RollingFogParticle::registerParticleProviders
+        );
+
+        modEventBus.addListener(
+                WispyFogParticle::registerParticleProviders
         );
 
         System.out.println("[The Haunting] The darkness is waiting...");
