@@ -25,15 +25,15 @@ public class CustomBiomeColorsMixin {
         int green = (original >> 8) & 255;
         int blue = original & 255;
 
-        // Gently blend the original biome color with earthy olive.
-        red = (int) (red * 0.85F + 102 * 0.15F);
-        green = (int) (green * 0.85F + 112 * 0.15F);
-        blue = (int) (blue * 0.85F + 75 * 0.15F);
+        // Blend toward a deep, natural blue-green.
+        red = (int) (red * 0.88F + 65 * 0.12F);
+        green = (int) (green * 0.88F + 105 * 0.12F);
+        blue = (int) (blue * 0.88F + 85 * 0.12F);
 
-        // Slightly darken the final color.
-        red = (int) (red * 0.94F);
-        green = (int) (green * 0.94F);
-        blue = (int) (blue * 0.94F);
+        // Gently deepen the water without making it muddy.
+        red = (int) (red * 0.96F);
+        green = (int) (green * 0.96F);
+        blue = (int) (blue * 0.96F);
 
         int result = (red << 16) | (green << 8) | blue;
 
