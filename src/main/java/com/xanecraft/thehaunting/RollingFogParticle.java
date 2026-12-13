@@ -2,104 +2,97 @@
 package com.xanecraft.thehaunting;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraft.util.RandomSource;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
-@EventBusSubscriber(
-        modid = TheHaunting.MOD_ID,
-        value = Dist.CLIENT
-)
-public class RollingFog {
+public class RollingFogParticle extends SingleQuadParticle {
 
-    @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
+    protected RollingFogParticle(
+            ClientLevel level,
+            double x,
+            double y,
+            double z,
+            double xd,
+            double yd,
+            double zd,
+            TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, xd, yd, zd, sprite);
 
-        if (!(event.getEntity() instanceof Player player)) {
-            return;
+        this.quadSize = 5.0F;
+        this.alpha = 0.22F;
+
+        this.rCol = 0.82F;
+        this.gCol = 0.85F;
+        this.bCol = 0.88F;
+
+        this.friction = 0.99F;
+        this.gravity = 0.0F;
+        this.hasPhysics = false;
+
+        this.setLifetime(140);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        float progress = (float) this.age / (float) this.lifetime;
+
+        if (progress < 0.18F) {
+            this.alpha = 0.22F * (progress / 0.18F);
+        } else if (progress > 0.78F) {
+            this.alpha = 0.22F * ((1.0F - progress) / 0.22F);
+        } else {
+            this.alpha = 0.22F;
+        }
+    }
+
+    @Override
+    protected Layer getLayer() {
+        return Layer.bySprite(this.sprite);
+    }
+
+    public static void registerParticleProviders(
+            RegisterParticleProvidersEvent event
+    ) {
+        event.registerSpriteSet(
+                ModParticles.ROLLING_FOG.get(),
+                Provider::new
+        );
+    }
+
+    public static class Provider implements ParticleProvider<SimpleParticleType> {
+
+        private final SpriteSet sprites;
+
+        public Provider(SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
-        if (!(player.level() instanceof ClientLevel level)) {
-            return;
-        }
-
-        long timeOfDay = level.getOverworldClockTime() % 24000L;
-
-        // No fog during the day.
-        if (timeOfDay < 13000L || timeOfDay >= 23000L) {
-            return;
-        }
-
-        if (level.getGameTime() % 5L != 0L) {
-            return;
-        }
-
-        if (level.getRandom().nextFloat() > 0.15F) {
-            return;
-        }
-
-        double angle = level.getRandom().nextDouble()
-                * Math.PI * 2.0;
-
-        double distance = 5.0
-                + level.getRandom().nextDouble() * 9.0;
-
-        double centerX = player.getX()
-                + Math.cos(angle) * distance;
-
-        double centerZ = player.getZ()
-                + Math.sin(angle) * distance;
-
-        double driftAngle = level.getRandom().nextDouble()
-                * Math.PI * 2.0;
-
-        double driftX = Math.cos(driftAngle) * 0.018;
-        double driftZ = Math.sin(driftAngle) * 0.018;
-
-        SimpleParticleType fog = ModParticles.ROLLING_FOG.get();
-
-        for (int i = 0; i < 40; i++) {
-
-            double x = centerX
-                    + (level.getRandom().nextDouble() - 0.5) * 12.0;
-
-            double z = centerZ
-                    + (level.getRandom().nextDouble() - 0.5) * 12.0;
-
-            int blockX = (int) Math.floor(x);
-            int blockZ = (int) Math.floor(z);
-
-            double surfaceY = level.getHeight(
-                    Heightmap.Types.MOTION_BLOCKING,
-                    blockX,
-                    blockZ
-            );
-
-            BlockPos surfacePos = new BlockPos(
-                    blockX,
-                    (int) surfaceY - 1,
-                    blockZ
-            );
-
-            // Rolling fog is exclusively for water.
-            if (!level.getFluidState(surfacePos).is(FluidTags.WATER)) {
-                continue;
-            }
-
-            level.addParticle(
-                    fog,
-                    x,
-                    surfaceY + 0.035,
-                    z,
-                    driftX,
-                    0.0,
-                    driftZ
+        @Override
+        public Particle createParticle(
+                SimpleParticleType type,
+                ClientLevel level,
+                double x,
+                double y,
+                double z,
+                double xd,
+                double yd,
+                double zd,
+                RandomSource random
+        ) {
+            return new RollingFogParticle(
+                    level,
+                    x, y, z,
+                    xd, yd, zd,
+                    this.sprites.get(random)
             );
         }
     }
