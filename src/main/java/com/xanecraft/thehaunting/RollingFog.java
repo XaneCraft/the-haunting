@@ -36,7 +36,7 @@ public class RollingFog {
         boolean night = timeOfDay >= 13000L
                 && timeOfDay < 23000L;
 
-        float spawnChance = night ? 0.80F : 0.25F;
+        float spawnChance = night ? 0.60F : 0.10F;
 
         if (level.getRandom().nextFloat() > spawnChance) {
             return;
