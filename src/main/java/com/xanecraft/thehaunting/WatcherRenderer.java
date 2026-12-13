@@ -1,14 +1,16 @@
 
 package com.xanecraft.thehaunting;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.client.renderer.PoseStack;
 
 public class WatcherRenderer
         extends EntityRenderer<WatcherEntity, EntityRenderState> {
@@ -39,7 +41,7 @@ public class WatcherRenderer
             EntityRenderState state,
             PoseStack poseStack,
             SubmitNodeCollector collector,
-            net.minecraft.client.renderer.state.CameraRenderState camera
+            CameraRenderState camera
     ) {
         this.model.setupAnim(state);
 
