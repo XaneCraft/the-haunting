@@ -16,9 +16,9 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 @EventBusSubscriber(modid = TheHaunting.MOD_ID)
 public class WatcherSpawn {
 
-    private static final int SPAWN_CHANCE = 6000;
-    private static final int MIN_DISTANCE = 24;
-    private static final int MAX_DISTANCE = 36;
+    private static final int MIN_DISTANCE = 40;
+    private static final int MAX_DISTANCE = 60;
+
     private static final double EXISTING_WATCHER_RANGE = 96.0;
 
     @SubscribeEvent
@@ -32,14 +32,30 @@ public class WatcherSpawn {
             return;
         }
 
-        // Only appear when the world is dark.
         if (!level.isDarkOutside()) {
             return;
         }
 
+        // Gradually increase appearances as the world ages.
+        long worldDay = level.getOverworldClockTime() / 24000L;
+
+        int spawnChance;
+
+        if (worldDay < 3) {
+            spawnChance = 12000;
+        } else if (worldDay < 7) {
+            spawnChance = 9000;
+        } else if (worldDay < 14) {
+            spawnChance = 6000;
+        } else if (worldDay < 25) {
+            spawnChance = 4000;
+        } else {
+            spawnChance = 3000;
+        }
+
         for (Player player : level.players()) {
 
-            if (player.getRandom().nextInt(SPAWN_CHANCE) != 0) {
+            if (player.getRandom().nextInt(spawnChance) != 0) {
                 continue;
             }
 
@@ -52,8 +68,14 @@ public class WatcherSpawn {
                 continue;
             }
 
-            double angle =
-                    player.getRandom().nextDouble() * Math.PI * 2.0;
+            // Prefer behind and beside the player.
+            double forwardAngle =
+                    Math.toRadians(player.getYRot()) + Math.PI / 2.0;
+
+            double angle = forwardAngle
+                    + Math.PI
+                    + (player.getRandom().nextDouble() - 0.5)
+                    * Math.PI;
 
             int distance = MIN_DISTANCE +
                     player.getRandom().nextInt(
