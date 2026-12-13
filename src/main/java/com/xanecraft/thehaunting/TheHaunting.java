@@ -1,6 +1,3 @@
-
-
-
 package com.xanecraft.thehaunting;
 
 import net.neoforged.bus.api.IEventBus;
