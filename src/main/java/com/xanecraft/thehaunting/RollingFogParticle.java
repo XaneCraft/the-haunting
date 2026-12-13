@@ -46,11 +46,11 @@ public class RollingFogParticle extends SingleQuadParticle {
         float progress = (float) this.age / (float) this.lifetime;
 
         if (progress < 0.18F) {
-            this.alpha = 0.20F * (progress / 0.18F);
+            this.alpha = 0.22F * (progress / 0.18F);
         } else if (progress > 0.78F) {
-            this.alpha = 0.20F * ((1.0F - progress) / 0.22F);
+            this.alpha = 0.22F * ((1.0F - progress) / 0.22F);
         } else {
-            this.alpha = 0.20F;
+            this.alpha = 0.22F;
         }
     }
 
