@@ -25,18 +25,18 @@ public class RollingFogParticle extends SingleQuadParticle {
     ) {
         super(level, x, y, z, xd, yd, zd, sprite);
 
-        this.quadSize = 5.0F;
-        this.alpha = 0.22F;
+        this.quadSize = 7.0F;
+        this.alpha = 0.20F;
 
-        this.rCol = 0.88F;
-        this.gCol = 0.90F;
-        this.bCol = 0.93F;
+        this.rCol = 0.82F;
+        this.gCol = 0.85F;
+        this.bCol = 0.88F;
 
-        this.friction = 0.98F;
+        this.friction = 0.99F;
         this.gravity = 0.0F;
         this.hasPhysics = false;
 
-        this.setLifetime(90);
+        this.setLifetime(140);
     }
 
     @Override
@@ -45,12 +45,12 @@ public class RollingFogParticle extends SingleQuadParticle {
 
         float progress = (float) this.age / (float) this.lifetime;
 
-        if (progress < 0.2F) {
-            this.alpha = 0.22F * (progress / 0.2F);
-        } else if (progress > 0.75F) {
-            this.alpha = 0.22F * ((1.0F - progress) / 0.25F);
+        if (progress < 0.18F) {
+            this.alpha = 0.20F * (progress / 0.18F);
+        } else if (progress > 0.78F) {
+            this.alpha = 0.20F * ((1.0F - progress) / 0.22F);
         } else {
-            this.alpha = 0.22F;
+            this.alpha = 0.20F;
         }
     }
 
