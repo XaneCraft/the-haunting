@@ -21,19 +21,18 @@ public class CustomBiomeColorsMixin {
     ) {
         int original = cir.getReturnValue();
 
+        int targetRed = 0x5F;
+        int targetGreen = 0x72;
+        int targetBlue = 0x77;
+
         int red = (original >> 16) & 255;
         int green = (original >> 8) & 255;
         int blue = original & 255;
 
-        // Blend toward a deep, natural blue-green.
-        red = (int) (red * 0.88F + 65 * 0.12F);
-        green = (int) (green * 0.88F + 105 * 0.12F);
-        blue = (int) (blue * 0.88F + 85 * 0.12F);
-
-        // Gently deepen the water without making it muddy.
-        red = (int) (red * 0.96F);
-        green = (int) (green * 0.96F);
-        blue = (int) (blue * 0.96F);
+        // Blend biome water colors toward the chosen blue-gray.
+        red = (int) (red * 0.20F + targetRed * 0.80F);
+        green = (int) (green * 0.20F + targetGreen * 0.80F);
+        blue = (int) (blue * 0.20F + targetBlue * 0.80F);
 
         int result = (red << 16) | (green << 8) | blue;
 
