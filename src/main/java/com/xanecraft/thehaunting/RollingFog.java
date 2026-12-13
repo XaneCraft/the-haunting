@@ -27,18 +27,18 @@ public class RollingFog {
             return;
         }
 
+        long timeOfDay = level.getOverworldClockTime() % 24000L;
+
+        // No fog during the day.
+        if (timeOfDay < 13000L || timeOfDay >= 23000L) {
+            return;
+        }
+
         if (level.getGameTime() % 5L != 0L) {
             return;
         }
 
-        long timeOfDay = level.getOverworldClockTime() % 24000L;
-
-        boolean night = timeOfDay >= 13000L
-                && timeOfDay < 23000L;
-
-        float spawnChance = night ? 0.60F : 0.10F;
-
-        if (level.getRandom().nextFloat() > spawnChance) {
+        if (level.getRandom().nextFloat() > 0.15F) {
             return;
         }
 
@@ -76,9 +76,9 @@ public class RollingFog {
             double x = centerX
                     + (level.getRandom().nextDouble() - 0.5) * 10.0;
 
-                double y = groundY
-                + 0.08
-                + level.getRandom().nextDouble() * 0.12;
+            double y = groundY
+                    + 0.08
+                    + level.getRandom().nextDouble() * 0.12;
 
             double z = centerZ
                     + (level.getRandom().nextDouble() - 0.5) * 10.0;
