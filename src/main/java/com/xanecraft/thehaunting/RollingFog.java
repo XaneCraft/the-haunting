@@ -76,9 +76,9 @@ public class RollingFog {
             double x = centerX
                     + (level.getRandom().nextDouble() - 0.5) * 10.0;
 
-            double y = groundY
-                    + 0.05
-                    + level.getRandom().nextDouble() * 0.25;
+                double y = groundY
+                + 0.02
+                + level.getRandom().nextDouble() * 0.08;
 
             double z = centerZ
                     + (level.getRandom().nextDouble() - 0.5) * 10.0;
