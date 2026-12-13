@@ -41,7 +41,7 @@ public class BleakBiomeColors {
                     pos,
                     BiomeColors.GRASS_COLOR_RESOLVER
             );
-            return muteColor(original, 0.55F, 0.84F);
+            return enrichColor(original, 1.18F, 0.88F);
         }
 
         @Override
@@ -71,7 +71,7 @@ public class BleakBiomeColors {
                     pos,
                     BiomeColors.FOLIAGE_COLOR_RESOLVER
             );
-            return muteColor(original, 0.48F, 0.82F);
+            return enrichColor(original, 1.22F, 0.78F);
         }
 
         @Override
@@ -89,7 +89,6 @@ public class BleakBiomeColors {
             RegisterColorHandlersEvent.BlockTintSources event
     ) {
 
-        // Vanilla grass and plants
         event.register(
                 List.of(BLEAK_GRASS),
                 Blocks.GRASS_BLOCK,
@@ -100,7 +99,6 @@ public class BleakBiomeColors {
                 Blocks.SUGAR_CANE
         );
 
-        // Vanilla leaves
         event.register(
                 List.of(BLEAK_FOLIAGE),
                 Blocks.OAK_LEAVES,
@@ -116,7 +114,6 @@ public class BleakBiomeColors {
                 Blocks.PALE_OAK_LEAVES
         );
 
-        // Biomes O' Plenty leaves
         registerBopBlocks(event, BLEAK_FOLIAGE,
                 "flowering_oak_leaves",
                 "cypress_leaves",
@@ -141,7 +138,6 @@ public class BleakBiomeColors {
                 "bramble_leaves"
         );
 
-        // Biomes O' Plenty grass and tinted plants
         registerBopBlocks(event, BLEAK_GRASS,
                 "origin_grass_block",
                 "high_grass",
@@ -162,7 +158,7 @@ public class BleakBiomeColors {
         );
 
         System.out.println(
-                "[The Haunting] Bleak vanilla and Biomes O' Plenty colors registered."
+                "[The Haunting] Rich forest colors registered."
         );
     }
 
@@ -184,7 +180,7 @@ public class BleakBiomeColors {
         }
     }
 
-    private static int muteColor(
+    private static int enrichColor(
             int original,
             float saturation,
             float brightness
