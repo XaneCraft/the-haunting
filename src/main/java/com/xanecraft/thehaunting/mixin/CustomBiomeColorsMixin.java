@@ -11,6 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = Biome.class)
 public class CustomBiomeColorsMixin {
 
+    private static final int HAUNTING_WATER_COLOR = 0x302F20;
+
     @Inject(
             method = "getWaterColor",
             at = @At("RETURN"),
@@ -19,7 +21,17 @@ public class CustomBiomeColorsMixin {
     private void thehaunting$changeWaterColor(
             CallbackInfoReturnable<Integer> cir
     ) {
-        // Dark, muddy brown-green water.
-        cir.setReturnValue(0x302F20);
+        cir.setReturnValue(HAUNTING_WATER_COLOR);
+    }
+
+    @Inject(
+            method = "getWaterFogColor",
+            at = @At("RETURN"),
+            cancellable = true
+    )
+    private void thehaunting$changeWaterFogColor(
+            CallbackInfoReturnable<Integer> cir
+    ) {
+        cir.setReturnValue(HAUNTING_WATER_COLOR);
     }
 }
