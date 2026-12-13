@@ -87,15 +87,16 @@ public class RollingFog {
                     blockZ
             );
 
-            boolean overWater = level.getFluidState(surfacePos)
-                    .is(FluidTags.WATER);
-
-            // Float just above water, or close to the ground.
-            double y = surfaceY + (overWater ? 0.035 : 0.08);
+            // Rolling fog is exclusively for water.
+            if (!level.getFluidState(surfacePos).is(FluidTags.WATER)) {
+                continue;
+            }
 
             level.addParticle(
                     fog,
-                    x, y, z,
+                    x,
+                    surfaceY + 0.035,
+                    z,
                     driftX,
                     0.0,
                     driftZ
