@@ -20,6 +20,11 @@ public class WatcherClient {
                 WatcherModel.LAYER_LOCATION,
                 WatcherModel::createBodyLayer
         );
+
+        event.registerLayerDefinition(
+                GhostModel.LAYER_LOCATION,
+                GhostModel::createBodyLayer
+        );
     }
 
     @SubscribeEvent
@@ -29,6 +34,11 @@ public class WatcherClient {
         event.registerEntityRenderer(
                 ModEntities.WATCHER.get(),
                 WatcherRenderer::new
+        );
+
+        event.registerEntityRenderer(
+                ModEntities.GHOST.get(),
+                GhostRenderer::new
         );
     }
 }
