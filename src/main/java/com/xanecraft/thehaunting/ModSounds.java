@@ -1,3 +1,4 @@
+
 package com.xanecraft.thehaunting;
 
 import java.util.function.Supplier;
@@ -41,6 +42,17 @@ public class ModSounds {
                             Identifier.fromNamespaceAndPath(
                                     TheHaunting.MOD_ID,
                                     "whispers"
+                            )
+                    )
+            );
+
+    public static final Supplier<SoundEvent> DISTANT_SCREAM =
+            SOUND_EVENTS.register(
+                    "distant_scream",
+                    () -> SoundEvent.createVariableRangeEvent(
+                            Identifier.fromNamespaceAndPath(
+                                    TheHaunting.MOD_ID,
+                                    "distant_scream"
                             )
                     )
             );
