@@ -1,3 +1,4 @@
+
 {
   "distant_footsteps": {
     "sounds": [
@@ -19,6 +20,14 @@
     "sounds": [
       {
         "name": "thehaunting:whispers",
+        "stream": true
+      }
+    ]
+  },
+  "distant_scream": {
+    "sounds": [
+      {
+        "name": "thehaunting:distant_scream",
         "stream": true
       }
     ]
