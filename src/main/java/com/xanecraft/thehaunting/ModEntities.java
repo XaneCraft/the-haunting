@@ -1,4 +1,3 @@
-
 package com.xanecraft.thehaunting;
 
 import net.minecraft.world.entity.EntityType;
@@ -18,6 +17,17 @@ public class ModEntities {
                     MobCategory.MISC,
                     builder -> builder
                             .sized(0.45F, 2.5F)
+                            .clientTrackingRange(64)
+                            .updateInterval(2)
+            );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<GhostEntity>> GHOST =
+            ENTITY_TYPES.registerEntityType(
+                    "ghost",
+                    GhostEntity::new,
+                    MobCategory.MISC,
+                    builder -> builder
+                            .sized(0.6F, 1.9F)
                             .clientTrackingRange(64)
                             .updateInterval(2)
             );
