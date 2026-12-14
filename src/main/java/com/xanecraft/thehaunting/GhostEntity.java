@@ -1,26 +1,34 @@
+
 package com.xanecraft.thehaunting;
 
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
-public class GhostEntity extends Mob {
+public class GhostEntity extends Entity {
 
-    public GhostEntity(EntityType<? extends Mob> entityType, Level level) {
-        super(entityType, level);
+    private static final double VANISH_DISTANCE = 5.0;
+
+    public GhostEntity(EntityType<? extends GhostEntity> type, Level level) {
+        super(type, level);
         this.setNoGravity(true);
-        this.setSilent(true);
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        // Ghosts vanish when someone gets too close.
-        if (!level().isClientSide()) {
-            for (var player : level().players()) {
-                if (distanceTo(player) < 5.0F) {
-                    discard();
+        if (!this.level().isClientSide()) {
+            for (Player player : this.level().players()) {
+                if (this.distanceToSqr(player)
+                        < VANISH_DISTANCE * VANISH_DISTANCE) {
+                    this.discard();
                     break;
                 }
             }
@@ -28,16 +36,28 @@ public class GhostEntity extends Mob {
     }
 
     @Override
-    public boolean isPushable() {
-        return false;
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
     }
 
     @Override
     public boolean hurtServer(
-            net.minecraft.server.level.ServerLevel level,
-            net.minecraft.world.damagesource.DamageSource source,
+            ServerLevel level,
+            DamageSource damageSource,
             float amount
     ) {
+        return false;
+    }
+
+    @Override
+    public boolean isPickable() {
         return false;
     }
 }
