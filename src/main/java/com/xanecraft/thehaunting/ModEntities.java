@@ -1,3 +1,4 @@
+
 package com.xanecraft.thehaunting;
 
 import net.minecraft.world.entity.EntityType;
@@ -28,6 +29,17 @@ public class ModEntities {
                     MobCategory.MISC,
                     builder -> builder
                             .sized(0.6F, 1.9F)
+                            .clientTrackingRange(64)
+                            .updateInterval(2)
+            );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SkeletonCorpseEntity>> SKELETON_CORPSE =
+            ENTITY_TYPES.registerEntityType(
+                    "skeleton_corpse",
+                    SkeletonCorpseEntity::new,
+                    MobCategory.MISC,
+                    builder -> builder
+                            .sized(1.8F, 0.5F)
                             .clientTrackingRange(64)
                             .updateInterval(2)
             );
