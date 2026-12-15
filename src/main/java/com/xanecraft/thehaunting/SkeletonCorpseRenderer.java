@@ -54,8 +54,26 @@ public class SkeletonCorpseRenderer
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
 
+        // Four different corpse poses.
+        int pose = 0;
+
+        if (state instanceof SkeletonRenderState) {
+            // The pose is supplied by the corpse entity.
+            // We'll connect the entity value in the next step.
+        }
+
         poseStack.translate(0.0F, 0.75F, 0.0F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
+
+        switch (pose) {
+            case 0 -> poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
+            case 1 -> poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+            case 2 -> {
+                poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
+                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            }
+            case 3 -> poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+        }
+
         poseStack.translate(0.0F, -0.75F, 0.0F);
 
         collector.submitModel(
@@ -85,8 +103,7 @@ public class SkeletonCorpseRenderer
 
         @Override
         public void setupAnim(SkeletonRenderState state) {
-            // Intentionally do nothing.
-            // This corpse must never animate.
+            // Keep the corpse completely motionless.
         }
     }
 }
