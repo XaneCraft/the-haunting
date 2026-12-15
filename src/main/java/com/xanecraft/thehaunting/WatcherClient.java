@@ -20,11 +20,6 @@ public class WatcherClient {
                 WatcherModel.LAYER_LOCATION,
                 WatcherModel::createBodyLayer
         );
-
-        event.registerLayerDefinition(
-                GhostModel.LAYER_LOCATION,
-                GhostModel::createBodyLayer
-        );
     }
 
     @SubscribeEvent
