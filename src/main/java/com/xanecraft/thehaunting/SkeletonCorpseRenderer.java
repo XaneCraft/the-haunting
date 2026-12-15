@@ -24,12 +24,12 @@ public class SkeletonCorpseRenderer
                     "textures/entity/skeleton/skeleton.png"
             );
 
-    private final SkeletonModel<SkeletonRenderState> model;
+    private final StaticSkeletonModel model;
 
     public SkeletonCorpseRenderer(EntityRendererProvider.Context context) {
         super(context);
 
-        this.model = new SkeletonModel<>(
+        this.model = new StaticSkeletonModel(
                 context.bakeLayer(ModelLayers.SKELETON)
         );
     }
@@ -48,17 +48,12 @@ public class SkeletonCorpseRenderer
     ) {
         poseStack.pushPose();
 
-        // Reset the model to its original pose.
-        // Do NOT run the normal skeleton animation.
         this.model.resetPose();
 
-        // Position the corpse near the ground.
         poseStack.translate(0.0F, -0.5F, 0.0F);
-
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
 
-        // Lay the skeleton on its side.
         poseStack.translate(0.0F, 0.75F, 0.0F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         poseStack.translate(0.0F, -0.75F, 0.0F);
@@ -77,5 +72,21 @@ public class SkeletonCorpseRenderer
         );
 
         poseStack.popPose();
+    }
+
+    private static class StaticSkeletonModel
+            extends SkeletonModel<SkeletonRenderState> {
+
+        public StaticSkeletonModel(
+                net.minecraft.client.model.geom.ModelPart root
+        ) {
+            super(root);
+        }
+
+        @Override
+        public void setupAnim(SkeletonRenderState state) {
+            // Intentionally do nothing.
+            // This corpse must never animate.
+        }
     }
 }
