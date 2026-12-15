@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
 public class SkeletonCorpseRenderer
-        extends EntityRenderer<SkeletonCorpseEntity, SkeletonRenderState> {
+        extends EntityRenderer<SkeletonCorpseEntity, SkeletonCorpseRenderer.CorpseRenderState> {
 
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(
@@ -34,14 +34,28 @@ public class SkeletonCorpseRenderer
         );
     }
 
+    public static class CorpseRenderState extends SkeletonRenderState {
+        public int corpsePose;
+    }
+
     @Override
-    public SkeletonRenderState createRenderState() {
-        return new SkeletonRenderState();
+    public CorpseRenderState createRenderState() {
+        return new CorpseRenderState();
+    }
+
+    @Override
+    public void extractRenderState(
+            SkeletonCorpseEntity entity,
+            CorpseRenderState state,
+            float partialTick
+    ) {
+        super.extractRenderState(entity, state, partialTick);
+        state.corpsePose = entity.getCorpsePose();
     }
 
     @Override
     public void submit(
-            SkeletonRenderState state,
+            CorpseRenderState state,
             PoseStack poseStack,
             SubmitNodeCollector collector,
             CameraRenderState camera
@@ -54,24 +68,15 @@ public class SkeletonCorpseRenderer
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
 
-        // Four different corpse poses.
-        int pose = 0;
-
-        if (state instanceof SkeletonRenderState) {
-            // The pose is supplied by the corpse entity.
-            // We'll connect the entity value in the next step.
-        }
-
+        // Rotate around the center of the body.
         poseStack.translate(0.0F, 0.75F, 0.0F);
 
-        switch (pose) {
-            case 0 -> poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
-            case 1 -> poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-            case 2 -> {
-                poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
-                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-            }
-            case 3 -> poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+        switch (state.corpsePose) {
+            case 0 -> poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+            case 1 -> poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            case 2 -> poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
+            case 3 -> poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
+            default -> poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         }
 
         poseStack.translate(0.0F, -0.75F, 0.0F);
@@ -93,7 +98,7 @@ public class SkeletonCorpseRenderer
     }
 
     private static class StaticSkeletonModel
-            extends SkeletonModel<SkeletonRenderState> {
+            extends SkeletonModel<CorpseRenderState> {
 
         public StaticSkeletonModel(
                 net.minecraft.client.model.geom.ModelPart root
@@ -102,8 +107,8 @@ public class SkeletonCorpseRenderer
         }
 
         @Override
-        public void setupAnim(SkeletonRenderState state) {
-            // Keep the corpse completely motionless.
+        public void setupAnim(CorpseRenderState state) {
+            // Corpses never animate.
         }
     }
 }
