@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 public class GhostEntity extends Entity {
 
-    private static final double VANISH_DISTANCE = 5.0;
+    private static final double VANISH_DISTANCE = 2.0;
 
     public GhostEntity(EntityType<? extends GhostEntity> type, Level level) {
         super(type, level);
