@@ -48,7 +48,6 @@ public class SkeletonCorpseRenderer
     ) {
         poseStack.pushPose();
 
-        // Lower the corpse toward the ground.
         poseStack.translate(0.0F, -0.5F, 0.0F);
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
@@ -59,7 +58,9 @@ public class SkeletonCorpseRenderer
         poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         poseStack.translate(0.0F, -0.75F, 0.0F);
 
+        // Reset all animated body parts to their default pose.
         this.model.setupAnim(state);
+        this.model.resetPose();
 
         collector.submitModel(
                 this.model,
