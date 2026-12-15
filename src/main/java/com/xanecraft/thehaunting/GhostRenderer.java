@@ -2,13 +2,12 @@
 package com.xanecraft.thehaunting;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 
 public class GhostRenderer
@@ -30,59 +29,41 @@ public class GhostRenderer
     }
 
     @Override
-    public void render(
+    public void submit(
             EntityRenderState state,
             PoseStack poseStack,
-            MultiBufferSource buffer,
-            int packedLight
+            SubmitNodeCollector collector,
+            CameraRenderState camera
     ) {
         poseStack.pushPose();
 
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        poseStack.mulPose(camera.orientation);
 
-        poseStack.scale(1.5F, 1.5F, 1.0F);
+        collector.submitCustomGeometry(
+                poseStack,
+                net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(TEXTURE),
+                (pose, consumer) -> {
+                    float width = 0.8F;
+                    float height = 1.6F;
 
-        VertexConsumer vertex = buffer.getBuffer(
-                net.minecraft.client.renderer.RenderType.entityTranslucent(TEXTURE)
+                    consumer.addVertex(pose, -width / 2, 0, 0)
+                            .setColor(255, 255, 255, 255)
+                            .setUv(0, 1);
+
+                    consumer.addVertex(pose, width / 2, 0, 0)
+                            .setColor(255, 255, 255, 255)
+                            .setUv(1, 1);
+
+                    consumer.addVertex(pose, width / 2, height, 0)
+                            .setColor(255, 255, 255, 255)
+                            .setUv(1, 0);
+
+                    consumer.addVertex(pose, -width / 2, height, 0)
+                            .setColor(255, 255, 255, 255)
+                            .setUv(0, 0);
+                }
         );
 
-        PoseStack.Pose pose = poseStack.last();
-
-        float left = -0.5F;
-        float right = 0.5F;
-        float top = 1.0F;
-        float bottom = 0.0F;
-
-        vertex.addVertex(pose, left, bottom, 0)
-                .setColor(255, 255, 255, 255)
-                .setUv(0, 1)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(packedLight)
-                .setNormal(pose, 0, 0, 1);
-
-        vertex.addVertex(pose, right, bottom, 0)
-                .setColor(255, 255, 255, 255)
-                .setUv(1, 1)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(packedLight)
-                .setNormal(pose, 0, 0, 1);
-
-        vertex.addVertex(pose, right, top, 0)
-                .setColor(255, 255, 255, 255)
-                .setUv(1, 0)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(packedLight)
-                .setNormal(pose, 0, 0, 1);
-
-        vertex.addVertex(pose, left, top, 0)
-                .setColor(255, 255, 255, 255)
-                .setUv(0, 0)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(packedLight)
-                .setNormal(pose, 0, 0, 1);
-
         poseStack.popPose();
-
-        super.render(state, poseStack, buffer, packedLight);
     }
 }
