@@ -29,7 +29,8 @@ public class WispyFogParticle extends SingleQuadParticle {
     ) {
         super(level, x, y, z, xd, yd, zd, sprite);
 
-        this.quadSize = 2.4F;
+        // Much smaller particles keep the fog close to the ground.
+        this.quadSize = 0.8F + random.nextFloat() * 0.3F;
         this.alpha = 0.16F;
 
         this.rCol = 0.78F;
@@ -117,4 +118,3 @@ public class WispyFogParticle extends SingleQuadParticle {
         }
     }
 }
-
