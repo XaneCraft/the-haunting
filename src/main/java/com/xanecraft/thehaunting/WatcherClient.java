@@ -35,5 +35,10 @@ public class WatcherClient {
                 ModEntities.GHOST.get(),
                 GhostRenderer::new
         );
+
+        event.registerEntityRenderer(
+                ModEntities.SKELETON_CORPSE.get(),
+                SkeletonCorpseRenderer::new
+        );
     }
 }
