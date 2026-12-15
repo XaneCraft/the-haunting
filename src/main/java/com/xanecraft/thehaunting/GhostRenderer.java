@@ -45,8 +45,11 @@ public class GhostRenderer
     ) {
         poseStack.pushPose();
 
+        // Face the camera.
+        poseStack.mulPose(camera.orientation);
+
+        // Preserve the image's upright orientation.
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        poseStack.translate(0.0F, -1.501F, 0.0F);
 
         this.model.setupAnim(state);
 
@@ -54,7 +57,7 @@ public class GhostRenderer
                 this.model,
                 state,
                 poseStack,
-                RenderTypes.entityCutout(TEXTURE),
+                RenderTypes.entityTranslucent(TEXTURE),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 -1,
