@@ -28,7 +28,6 @@ public class SkeletonCorpseRenderer
 
     public SkeletonCorpseRenderer(EntityRendererProvider.Context context) {
         super(context);
-
         this.model = new StaticSkeletonModel(
                 context.bakeLayer(ModelLayers.SKELETON)
         );
@@ -64,11 +63,13 @@ public class SkeletonCorpseRenderer
 
         this.model.resetPose();
 
-        poseStack.translate(0.0F, -0.5F, 0.0F);
+        // Position the skeleton close to the ground.
+        poseStack.translate(0.0F, -0.15F, 0.0F);
+
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
 
-        // Rotate around the center of the body.
+        // Rotate around the center of the skeleton.
         poseStack.translate(0.0F, 0.75F, 0.0F);
 
         switch (state.corpsePose) {
@@ -108,7 +109,7 @@ public class SkeletonCorpseRenderer
 
         @Override
         public void setupAnim(CorpseRenderState state) {
-            // Corpses never animate.
+            // Keep all corpse limbs completely still.
         }
     }
 }
