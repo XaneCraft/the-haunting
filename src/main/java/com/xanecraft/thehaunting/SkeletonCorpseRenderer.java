@@ -63,13 +63,13 @@ public class SkeletonCorpseRenderer
 
         this.model.resetPose();
 
-        // Sink the skeleton into the ground.
-        poseStack.translate(0.0F, -0.45F, 0.0F);
+        float sink = -0.45F;
+
+        poseStack.translate(0.0F, sink, 0.0F);
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
 
-        // Rotate around the center of the skeleton.
         poseStack.translate(0.0F, 0.75F, 0.0F);
 
         switch (state.corpsePose) {
@@ -77,6 +77,19 @@ public class SkeletonCorpseRenderer
             case 1 -> poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
             case 2 -> poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             case 3 -> poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
+
+            // Upside-down and partly buried.
+            case 4 -> {
+                poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+                poseStack.translate(0.0F, -0.45F, 0.0F);
+            }
+
+            // Deeply buried, with legs sticking out.
+            case 5 -> {
+                poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+                poseStack.translate(0.0F, -0.55F, 0.0F);
+            }
+
             default -> poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         }
 
@@ -109,7 +122,7 @@ public class SkeletonCorpseRenderer
 
         @Override
         public void setupAnim(CorpseRenderState state) {
-            // Keep all corpse limbs completely still.
+            // Corpses never move.
         }
     }
 }
