@@ -22,7 +22,7 @@ public class SkeletonCorpseEntity extends Entity {
     public int getCorpsePose() {
         return Math.floorMod(
                 this.getUUID().getLeastSignificantBits(),
-                6
+                7
         );
     }
 
