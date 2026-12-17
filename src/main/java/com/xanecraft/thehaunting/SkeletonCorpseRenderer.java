@@ -4,8 +4,6 @@ package com.xanecraft.thehaunting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.monster.skeleton.SkeletonModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -24,13 +22,13 @@ public class SkeletonCorpseRenderer
                     "textures/entity/skeleton/skeleton.png"
             );
 
-    private final StaticSkeletonModel model;
+    private final CorpseSkeletonModel model;
 
     public SkeletonCorpseRenderer(EntityRendererProvider.Context context) {
         super(context);
 
-        this.model = new StaticSkeletonModel(
-                context.bakeLayer(ModelLayers.SKELETON)
+        this.model = new CorpseSkeletonModel(
+                context.bakeLayer(CorpseSkeletonModel.LAYER_LOCATION)
         );
     }
 
@@ -64,20 +62,73 @@ public class SkeletonCorpseRenderer
 
         this.model.resetPose();
 
-        float sink = state.corpsePose <= 3 ? -0.70F : -0.45F;
+        // All ordinary lying skeletons are buried halfway.
+        float sink = -0.75F;
 
-        // Special buried legs pose.
-        if (state.corpsePose == 6) {
+        // Different frozen arm positions.
+        switch (state.corpsePose) {
+            case 0 -> {
+                this.model.rightArm.xRot = -1.8F;
+                this.model.leftArm.xRot = 1.8F;
+            }
 
-            // One leg kicks outward.
-            this.model.rightLeg.xRot = -1.15F;
-            this.model.rightLeg.yRot = -0.55F;
-            this.model.rightLeg.zRot = -0.35F;
+            case 1 -> {
+                this.model.rightArm.xRot = 1.4F;
+                this.model.leftArm.xRot = -1.4F;
+                this.model.rightArm.zRot = -0.7F;
+                this.model.leftArm.zRot = 0.7F;
+            }
 
-            // The other leg sticks upward at a different angle.
-            this.model.leftLeg.xRot = 1.35F;
-            this.model.leftLeg.yRot = 0.65F;
-            this.model.leftLeg.zRot = 0.25F;
+            case 2 -> {
+                this.model.rightArm.xRot = -2.4F;
+                this.model.leftArm.xRot = -0.5F;
+                this.model.rightArm.zRot = -0.9F;
+                this.model.leftArm.zRot = 0.9F;
+            }
+
+            case 3 -> {
+                this.model.rightArm.xRot = 0.8F;
+                this.model.leftArm.xRot = 2.5F;
+                this.model.rightArm.zRot = 0.8F;
+                this.model.leftArm.zRot = -0.8F;
+            }
+
+            case 4 -> {
+                this.model.rightArm.xRot = -1.7F;
+                this.model.leftArm.xRot = -1.7F;
+                this.model.rightArm.zRot = -0.8F;
+                this.model.leftArm.zRot = 0.8F;
+            }
+
+            case 5 -> {
+                this.model.rightArm.xRot = 2.2F;
+                this.model.leftArm.xRot = -2.2F;
+                this.model.rightArm.zRot = 0.5F;
+                this.model.leftArm.zRot = -0.5F;
+            }
+
+            case 6 -> {
+                this.model.rightArm.xRot = -2.8F;
+                this.model.leftArm.xRot = 2.8F;
+                this.model.rightArm.zRot = -1.0F;
+                this.model.leftArm.zRot = 1.0F;
+
+                // Bent legs for the special legs-out pose.
+                this.model.rightUpperLeg.xRot = -1.1F;
+                this.model.rightLowerLeg.xRot = 1.4F;
+
+                this.model.leftUpperLeg.xRot = 0.8F;
+                this.model.leftLowerLeg.xRot = -1.2F;
+            }
+        }
+
+        // Slightly adjust the special buried poses.
+        if (state.corpsePose == 4) {
+            sink = -0.85F;
+        } else if (state.corpsePose == 5) {
+            sink = -0.95F;
+        } else if (state.corpsePose == 6) {
+            sink = -1.0F;
         }
 
         poseStack.translate(0.0F, sink, 0.0F);
@@ -93,19 +144,16 @@ public class SkeletonCorpseRenderer
             case 2 -> poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             case 3 -> poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
 
-            // Upside-down and partly buried.
             case 4 -> {
                 poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
                 poseStack.translate(0.0F, -0.45F, 0.0F);
             }
 
-            // Deeply buried.
             case 5 -> {
                 poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                 poseStack.translate(0.0F, -0.55F, 0.0F);
             }
 
-            // Legs sticking out in a frozen mid-flail.
             case 6 -> {
                 poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                 poseStack.translate(0.0F, -0.65F, 0.0F);
@@ -132,18 +180,8 @@ public class SkeletonCorpseRenderer
         poseStack.popPose();
     }
 
-    private static class StaticSkeletonModel
-            extends SkeletonModel<CorpseRenderState> {
-
-        public StaticSkeletonModel(
-                net.minecraft.client.model.geom.ModelPart root
-        ) {
-            super(root);
-        }
-
-        @Override
-        public void setupAnim(CorpseRenderState state) {
-            // Corpses never animate.
-        }
+    @Override
+    public Identifier getTextureLocation(CorpseRenderState state) {
+        return TEXTURE;
     }
 }
