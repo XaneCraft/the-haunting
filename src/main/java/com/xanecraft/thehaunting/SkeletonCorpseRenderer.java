@@ -28,6 +28,7 @@ public class SkeletonCorpseRenderer
 
     public SkeletonCorpseRenderer(EntityRendererProvider.Context context) {
         super(context);
+
         this.model = new StaticSkeletonModel(
                 context.bakeLayer(ModelLayers.SKELETON)
         );
@@ -65,6 +66,20 @@ public class SkeletonCorpseRenderer
 
         float sink = state.corpsePose <= 3 ? -0.70F : -0.45F;
 
+        // Special buried legs pose.
+        if (state.corpsePose == 6) {
+
+            // One leg kicks outward.
+            this.model.rightLeg.xRot = -1.15F;
+            this.model.rightLeg.yRot = -0.55F;
+            this.model.rightLeg.zRot = -0.35F;
+
+            // The other leg sticks upward at a different angle.
+            this.model.leftLeg.xRot = 1.35F;
+            this.model.leftLeg.yRot = 0.65F;
+            this.model.leftLeg.zRot = 0.25F;
+        }
+
         poseStack.translate(0.0F, sink, 0.0F);
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
@@ -84,10 +99,16 @@ public class SkeletonCorpseRenderer
                 poseStack.translate(0.0F, -0.45F, 0.0F);
             }
 
-            // Deeply buried, with legs sticking out.
+            // Deeply buried.
             case 5 -> {
                 poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                 poseStack.translate(0.0F, -0.55F, 0.0F);
+            }
+
+            // Legs sticking out in a frozen mid-flail.
+            case 6 -> {
+                poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+                poseStack.translate(0.0F, -0.65F, 0.0F);
             }
 
             default -> poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
@@ -122,7 +143,7 @@ public class SkeletonCorpseRenderer
 
         @Override
         public void setupAnim(CorpseRenderState state) {
-            // Corpses never move.
+            // Corpses never animate.
         }
     }
 }
