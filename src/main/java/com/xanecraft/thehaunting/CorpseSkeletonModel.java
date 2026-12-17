@@ -2,18 +2,26 @@
 package com.xanecraft.thehaunting;
 
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.Identifier;
 
 public class CorpseSkeletonModel extends EntityModel<SkeletonRenderState> {
+
+    public static final ModelLayerLocation LAYER_LOCATION =
+            new ModelLayerLocation(
+                    Identifier.fromNamespaceAndPath(
+                            TheHaunting.MOD_ID,
+                            "corpse_skeleton"
+                    ),
+                    "main"
+            );
 
     public final ModelPart head;
     public final ModelPart body;
@@ -42,22 +50,24 @@ public class CorpseSkeletonModel extends EntityModel<SkeletonRenderState> {
         this.rightUpperLeg = root.getChild("right_upper_leg");
         this.leftUpperLeg = root.getChild("left_upper_leg");
 
-        this.rightLowerLeg = rightUpperLeg.getChild("right_lower_leg");
-        this.leftLowerLeg = leftUpperLeg.getChild("left_lower_leg");
+        this.rightLowerLeg =
+                rightUpperLeg.getChild("right_lower_leg");
 
-        this.rightFoot = rightLowerLeg.getChild("right_foot");
-        this.leftFoot = leftLowerLeg.getChild("left_foot");
-    
+        this.leftLowerLeg =
+                leftUpperLeg.getChild("left_lower_leg");
+
+        this.rightFoot =
+                rightLowerLeg.getChild("right_foot");
+
+        this.leftFoot =
+                leftLowerLeg.getChild("left_foot");
     }
-   
-    public static final ModelLayerLocation LAYER_LOCATION =
-        new ModelLayerLocation(
-                Identifier.fromNamespaceAndPath(
-                        TheHaunting.MOD_ID,
-                        "corpse_skeleton"
-                ),
-                "main"
-        );
+
+    @Override
+    public void setupAnim(SkeletonRenderState state) {
+        // Do not animate or overwrite the corpse poses.
+    }
+
     public static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
@@ -103,7 +113,7 @@ public class CorpseSkeletonModel extends EntityModel<SkeletonRenderState> {
                 PartPose.offset(-2, 12, 0)
         );
 
-        rightLeg.addOrReplaceChild(
+        PartDefinition rightLowerLeg = rightLeg.addOrReplaceChild(
                 "right_lower_leg",
                 CubeListBuilder.create()
                         .texOffs(0, 16)
@@ -111,7 +121,7 @@ public class CorpseSkeletonModel extends EntityModel<SkeletonRenderState> {
                 PartPose.offset(0, 6, 0)
         );
 
-        rightLeg.getChild("right_lower_leg").addOrReplaceChild(
+        rightLowerLeg.addOrReplaceChild(
                 "right_foot",
                 CubeListBuilder.create()
                         .texOffs(0, 16)
@@ -128,7 +138,7 @@ public class CorpseSkeletonModel extends EntityModel<SkeletonRenderState> {
                 PartPose.offset(2, 12, 0)
         );
 
-        leftLeg.addOrReplaceChild(
+        PartDefinition leftLowerLeg = leftLeg.addOrReplaceChild(
                 "left_lower_leg",
                 CubeListBuilder.create()
                         .texOffs(0, 16)
@@ -137,7 +147,7 @@ public class CorpseSkeletonModel extends EntityModel<SkeletonRenderState> {
                 PartPose.offset(0, 6, 0)
         );
 
-        leftLeg.getChild("left_lower_leg").addOrReplaceChild(
+        leftLowerLeg.addOrReplaceChild(
                 "left_foot",
                 CubeListBuilder.create()
                         .texOffs(0, 16)
