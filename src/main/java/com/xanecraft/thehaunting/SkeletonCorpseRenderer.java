@@ -62,10 +62,10 @@ public class SkeletonCorpseRenderer
 
         this.model.resetPose();
 
-        // All ordinary lying skeletons are buried halfway.
+        // Sink all ordinary lying skeletons halfway into the ground.
         float sink = -0.75F;
 
-        // Different frozen arm positions.
+        // Frozen flailing arm variations.
         switch (state.corpsePose) {
             case 0 -> {
                 this.model.rightArm.xRot = -1.8F;
@@ -122,7 +122,7 @@ public class SkeletonCorpseRenderer
             }
         }
 
-        // Slightly adjust the special buried poses.
+        // Extra burial for special poses.
         if (state.corpsePose == 4) {
             sink = -0.85F;
         } else if (state.corpsePose == 5) {
@@ -144,16 +144,19 @@ public class SkeletonCorpseRenderer
             case 2 -> poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             case 3 -> poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
 
+            // Upside-down corpse.
             case 4 -> {
                 poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
                 poseStack.translate(0.0F, -0.45F, 0.0F);
             }
 
+            // Deeply buried corpse.
             case 5 -> {
                 poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                 poseStack.translate(0.0F, -0.55F, 0.0F);
             }
 
+            // Legs sticking out of the earth.
             case 6 -> {
                 poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                 poseStack.translate(0.0F, -0.65F, 0.0F);
@@ -178,10 +181,5 @@ public class SkeletonCorpseRenderer
         );
 
         poseStack.popPose();
-    }
-
-    @Override
-    public Identifier getTextureLocation(CorpseRenderState state) {
-        return TEXTURE;
     }
 }
