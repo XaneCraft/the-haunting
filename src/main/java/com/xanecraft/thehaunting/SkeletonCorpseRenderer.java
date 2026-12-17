@@ -63,8 +63,8 @@ public class SkeletonCorpseRenderer
 
         this.model.resetPose();
 
-        // Position the skeleton close to the ground.
-        poseStack.translate(0.0F, -0.15F, 0.0F);
+        // Sink the skeleton into the ground.
+        poseStack.translate(0.0F, -0.45F, 0.0F);
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
