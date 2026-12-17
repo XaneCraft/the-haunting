@@ -20,6 +20,11 @@ public class WatcherClient {
                 WatcherModel.LAYER_LOCATION,
                 WatcherModel::createBodyLayer
         );
+
+        event.registerLayerDefinition(
+                CorpseSkeletonModel.LAYER_LOCATION,
+                CorpseSkeletonModel::createLayer
+        );
     }
 
     @SubscribeEvent
