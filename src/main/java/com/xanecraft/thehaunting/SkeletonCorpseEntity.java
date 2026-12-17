@@ -26,6 +26,13 @@ public class SkeletonCorpseEntity extends Entity {
         );
     }
 
+    public boolean hasHelmet() {
+    return Math.floorMod(
+            this.getUUID().getMostSignificantBits(),
+            4L
+    ) == 0L;
+}
+
     @Override
     public void tick() {
         super.tick();
