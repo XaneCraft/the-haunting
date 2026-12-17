@@ -63,7 +63,7 @@ public class SkeletonCorpseRenderer
 
         this.model.resetPose();
 
-        float sink = -0.45F;
+        float sink = state.corpsePose <= 3 ? -0.70F : -0.45F;
 
         poseStack.translate(0.0F, sink, 0.0F);
 
