@@ -10,6 +10,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.resources.Identifier;
 
 public class CorpseSkeletonModel extends EntityModel<SkeletonRenderState> {
 
@@ -45,8 +47,17 @@ public class CorpseSkeletonModel extends EntityModel<SkeletonRenderState> {
 
         this.rightFoot = rightLowerLeg.getChild("right_foot");
         this.leftFoot = leftLowerLeg.getChild("left_foot");
+    
     }
-
+   
+    public static final ModelLayerLocation LAYER_LOCATION =
+        new ModelLayerLocation(
+                Identifier.fromNamespaceAndPath(
+                        TheHaunting.MOD_ID,
+                        "corpse_skeleton"
+                ),
+                "main"
+        );
     public static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
