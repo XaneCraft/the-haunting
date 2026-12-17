@@ -28,11 +28,9 @@ public class SkeletonCorpseEntity extends Entity {
         this.setNoGravity(true);
 
         if (!level.isClientSide()) {
-            this.entityData.set(
-                    CORPSE_POSE,
-                    this.getRandom().nextInt(4)
-            );
+            int pose = Math.floorMod(this.getUUID().hashCode(), 4);
 
+            this.entityData.set(CORPSE_POSE, pose);
             this.setYRot(this.getRandom().nextFloat() * 360.0F);
         }
     }
