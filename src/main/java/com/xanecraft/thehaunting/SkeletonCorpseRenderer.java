@@ -22,7 +22,14 @@ public class SkeletonCorpseRenderer
                     "textures/entity/skeleton/skeleton.png"
             );
 
+    private static final Identifier IRON_HELMET_TEXTURE =
+            Identifier.fromNamespaceAndPath(
+                    "minecraft",
+                    "textures/models/armor/iron_layer_1.png"
+            );
+
     private final CorpseSkeletonModel model;
+    private final CorpseHelmetModel helmetModel;
 
     public SkeletonCorpseRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -30,10 +37,15 @@ public class SkeletonCorpseRenderer
         this.model = new CorpseSkeletonModel(
                 context.bakeLayer(CorpseSkeletonModel.LAYER_LOCATION)
         );
+
+        this.helmetModel = new CorpseHelmetModel(
+                context.bakeLayer(CorpseHelmetModel.LAYER_LOCATION)
+        );
     }
 
     public static class CorpseRenderState extends SkeletonRenderState {
         public int corpsePose;
+        public boolean hasHelmet;
     }
 
     @Override
@@ -48,7 +60,9 @@ public class SkeletonCorpseRenderer
             float partialTick
     ) {
         super.extractRenderState(entity, state, partialTick);
+
         state.corpsePose = entity.getCorpsePose();
+        state.hasHelmet = entity.hasHelmet();
     }
 
     @Override
@@ -62,7 +76,6 @@ public class SkeletonCorpseRenderer
 
         this.model.resetPose();
 
-        // Sink all ordinary lying skeletons halfway into the ground.
         float sink = -0.75F;
 
         // Frozen flailing arm variations.
@@ -113,7 +126,6 @@ public class SkeletonCorpseRenderer
                 this.model.rightArm.zRot = -1.0F;
                 this.model.leftArm.zRot = 1.0F;
 
-                // Bent legs for the special legs-out pose.
                 this.model.rightUpperLeg.xRot = -1.1F;
                 this.model.rightLowerLeg.xRot = 1.4F;
 
@@ -122,7 +134,7 @@ public class SkeletonCorpseRenderer
             }
         }
 
-        // Extra burial for special poses.
+        // Burial depth.
         if (state.corpsePose == 4) {
             sink = -0.85F;
         } else if (state.corpsePose == 5) {
@@ -144,19 +156,16 @@ public class SkeletonCorpseRenderer
             case 2 -> poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             case 3 -> poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
 
-            // Upside-down corpse.
             case 4 -> {
                 poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
                 poseStack.translate(0.0F, -0.45F, 0.0F);
             }
 
-            // Deeply buried corpse.
             case 5 -> {
                 poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                 poseStack.translate(0.0F, -0.55F, 0.0F);
             }
 
-            // Legs sticking out of the earth.
             case 6 -> {
                 poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                 poseStack.translate(0.0F, -0.65F, 0.0F);
@@ -167,6 +176,7 @@ public class SkeletonCorpseRenderer
 
         poseStack.translate(0.0F, -0.75F, 0.0F);
 
+        // Render the skeleton.
         collector.submitModel(
                 this.model,
                 state,
@@ -179,6 +189,24 @@ public class SkeletonCorpseRenderer
                 state.outlineColor,
                 null
         );
+
+        // Render an iron helmet on selected skeletons.
+        if (state.hasHelmet) {
+            this.helmetModel.resetPose();
+
+            collector.submitModel(
+                    this.helmetModel,
+                    state,
+                    poseStack,
+                    RenderTypes.entityCutout(IRON_HELMET_TEXTURE),
+                    state.lightCoords,
+                    OverlayTexture.NO_OVERLAY,
+                    -1,
+                    null,
+                    state.outlineColor,
+                    null
+            );
+        }
 
         poseStack.popPose();
     }
