@@ -22,6 +22,17 @@ public class ModEntities {
                             .updateInterval(2)
             );
 
+    public static final DeferredHolder<EntityType<?>, EntityType<SleepingWatcherEntity>> SLEEPING_WATCHER =
+            ENTITY_TYPES.registerEntityType(
+                    "sleeping_watcher",
+                    SleepingWatcherEntity::new,
+                    MobCategory.MISC,
+                    builder -> builder
+                            .sized(0.45F, 2.5F)
+                            .clientTrackingRange(64)
+                            .updateInterval(2)
+            );
+
     public static final DeferredHolder<EntityType<?>, EntityType<GhostEntity>> GHOST =
             ENTITY_TYPES.registerEntityType(
                     "ghost",
