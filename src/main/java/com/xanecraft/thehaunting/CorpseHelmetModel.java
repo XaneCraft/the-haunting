@@ -24,22 +24,20 @@ public class CorpseHelmetModel extends EntityModel<SkeletonRenderState> {
                     "main"
             );
 
-    public final ModelPart helmet;
-
     public CorpseHelmetModel(ModelPart root) {
         super(root);
-        this.helmet = root.getChild("helmet");
     }
 
     @Override
     public void setupAnim(SkeletonRenderState state) {
-        // The helmet remains completely still.
+        // The helmet stays completely still.
     }
 
     public static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
+        // Proper helmet-shaped shell.
         root.addOrReplaceChild(
                 "helmet",
                 CubeListBuilder.create()
@@ -47,7 +45,7 @@ public class CorpseHelmetModel extends EntityModel<SkeletonRenderState> {
                         .addBox(
                                 -4.0F, -8.0F, -4.0F,
                                 8.0F, 8.0F, 8.0F,
-                                new CubeDeformation(1.0F)
+                                new CubeDeformation(0.5F)
                         ),
                 PartPose.ZERO
         );
