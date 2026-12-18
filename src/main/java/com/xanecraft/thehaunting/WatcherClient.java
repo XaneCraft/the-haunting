@@ -42,6 +42,11 @@ public class WatcherClient {
         );
 
         event.registerEntityRenderer(
+                ModEntities.SLEEPING_WATCHER.get(),
+                SleepingWatcherRenderer::new
+        );
+
+        event.registerEntityRenderer(
                 ModEntities.GHOST.get(),
                 GhostRenderer::new
         );
