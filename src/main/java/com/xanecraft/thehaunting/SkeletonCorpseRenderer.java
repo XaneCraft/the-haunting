@@ -22,11 +22,11 @@ public class SkeletonCorpseRenderer
                     "textures/entity/skeleton/skeleton.png"
             );
 
-    private static final Identifier IRON_HELMET_TEXTURE =
-            Identifier.fromNamespaceAndPath(
-                    "minecraft",
-                    "textures/models/armor/iron_layer_1.png"
-            );
+private static final Identifier IRON_HELMET_TEXTURE =
+        Identifier.fromNamespaceAndPath(
+                "minecraft",
+                "textures/entity/equipment/humanoid/iron.png"
+        );
 
     private final CorpseSkeletonModel model;
     private final CorpseHelmetModel helmetModel;
