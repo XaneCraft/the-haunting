@@ -36,21 +36,20 @@ public class WatcherSpawn {
             return;
         }
 
-        // Gradually increase appearances as the world ages.
         long worldDay = level.getOverworldClockTime() / 24000L;
 
         int spawnChance;
 
         if (worldDay < 3) {
-            spawnChance = 12000;
-        } else if (worldDay < 7) {
-            spawnChance = 9000;
-        } else if (worldDay < 14) {
-            spawnChance = 6000;
-        } else if (worldDay < 25) {
-            spawnChance = 4000;
-        } else {
             spawnChance = 3000;
+        } else if (worldDay < 7) {
+            spawnChance = 2250;
+        } else if (worldDay < 14) {
+            spawnChance = 1500;
+        } else if (worldDay < 25) {
+            spawnChance = 1000;
+        } else {
+            spawnChance = 750;
         }
 
         for (Player player : level.players()) {
@@ -61,34 +60,23 @@ public class WatcherSpawn {
 
             if (!level.getEntitiesOfClass(
                     WatcherEntity.class,
-                    player.getBoundingBox().inflate(
-                            EXISTING_WATCHER_RANGE
-                    )
+                    player.getBoundingBox().inflate(EXISTING_WATCHER_RANGE)
             ).isEmpty()) {
                 continue;
             }
 
-            // Prefer behind and beside the player.
             double forwardAngle =
                     Math.toRadians(player.getYRot()) + Math.PI / 2.0;
 
             double angle = forwardAngle
                     + Math.PI
-                    + (player.getRandom().nextDouble() - 0.5)
-                    * Math.PI;
+                    + (player.getRandom().nextDouble() - 0.5) * Math.PI;
 
             int distance = MIN_DISTANCE +
-                    player.getRandom().nextInt(
-                            MAX_DISTANCE - MIN_DISTANCE + 1
-                    );
+                    player.getRandom().nextInt(MAX_DISTANCE - MIN_DISTANCE + 1);
 
-            int x = (int) Math.floor(
-                    player.getX() + Math.cos(angle) * distance
-            );
-
-            int z = (int) Math.floor(
-                    player.getZ() + Math.sin(angle) * distance
-            );
+            int x = (int) Math.floor(player.getX() + Math.cos(angle) * distance);
+            int z = (int) Math.floor(player.getZ() + Math.sin(angle) * distance);
 
             int y = level.getHeight(
                     Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
